@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tray_Open" xml:space="preserve"><value>Open Weave</value></data>
+  <data name="Tray_Pair" xml:space="preserve"><value>Pair a phone…</value></data>
+  <data name="Tray_Startup" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Quit</value></data>
+  <data name="Status_NoDevices" xml:space="preserve"><value>No phones paired yet</value></data>
+  <data name="Status_Waiting" xml:space="preserve"><value>Waiting for your phone</value></data>
+  <data name="Status_Connected" xml:space="preserve"><value>Connected: {0}</value></data>
+  <data name="Main_Devices" xml:space="preserve"><value>Devices</value></data>
+  <data name="Main_PairButton" xml:space="preserve"><value>Pair a phone</value></data>
+  <data name="Main_Unpair" xml:space="preserve"><value>Remove</value></data>
+  <data name="Main_Online" xml:space="preserve"><value>Connected</value></data>
+  <data name="Main_LastSeen" xml:space="preserve"><value>Last seen {0:g}</value></data>
+  <data name="Main_NeverSeen" xml:space="preserve"><value>Not connected yet</value></data>
+  <data name="Main_Empty" xml:space="preserve"><value>Pair your phone to share the clipboard, notifications, files and more.</value></data>
+  <data name="Pair_Title" xml:space="preserve"><value>Scan with your phone</value></data>
+  <data name="Pair_Steps" xml:space="preserve"><value>1. Open Weave on your phone.
+2. Tap &quot;Add PC&quot;.
+3. Point the camera at this code.</value></data>
+  <data name="Pair_Expires" xml:space="preserve"><value>Code expires in {0:m\:ss}</value></data>
+  <data name="Pair_Expired" xml:space="preserve"><value>The code has expired</value></data>
+  <data name="Pair_NewCode" xml:space="preserve"><value>New code</value></data>
+  <data name="Pair_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Pair_NoNetwork" xml:space="preserve"><value>No local network found. Connect to Wi-Fi or Ethernet.</value></data>
+  <data name="Pair_Success" xml:space="preserve"><value>Paired with {0}</value></data>
+  <data name="Footer_Info" xml:space="preserve"><value>Weave {0} · port {1} · fingerprint {2}</value></data>
+  <data name="Error_Start" xml:space="preserve"><value>Weave could not start its server on port {0}: {1}</value></data>
+  <data name="Confirm_Unpair" xml:space="preserve"><value>Remove {0}? The phone will have to be paired again.</value></data>
+  <data name="Notify_Connected" xml:space="preserve"><value>{0} connected</value></data>
+  <data name="Notify_Disconnected" xml:space="preserve"><value>{0} disconnected</value></data>
+  <data name="Shell_SendToPhone" xml:space="preserve"><value>Send to phone (Weave)</value></data>
+  <data name="Notify_DndUnavailable" xml:space="preserve"><value>Couldn&apos;t switch Do Not Disturb on this Windows build, so Focus from the phone can&apos;t be applied here.</value></data>
+  <data name="Timer_WarnShutdown" xml:space="preserve"><value>The PC will shut down at {0:t}. Cancel it from the tray menu or the Weave window.</value></data>
+  <data name="Timer_WarnSleep" xml:space="preserve"><value>The PC will go to sleep at {0:t}. Cancel it from the tray menu or the Weave window.</value></data>
+  <data name="Send_NoPhone" xml:space="preserve"><value>No phone is connected</value></data>
+  <data name="Notify_ReceivedOne" xml:space="preserve"><value>{0} received from {1}. Click to open the folder.</value></data>
+  <data name="Notify_ReceivedMany" xml:space="preserve"><value>{0} files received from {1}. Click to open the folder.</value></data>
+  <data name="Notify_TransferFailed" xml:space="preserve"><value>File transfer failed: {0}</value></data>
+  <data name="Notify_TimerSet" xml:space="preserve"><value>{0} at {1:t}</value></data>
+  <data name="Tray_CancelTimer" xml:space="preserve"><value>Cancel: {0} at {1:t}</value></data>
+  <data name="Timer_Action_shutdown" xml:space="preserve"><value>Shutdown</value></data>
+  <data name="Timer_Action_sleep" xml:space="preserve"><value>Sleep</value></data>
+  <data name="Timer_Action_hibernate" xml:space="preserve"><value>Hibernate</value></data>
+  <data name="Timer_Action_restart" xml:space="preserve"><value>Restart</value></data>
+  <data name="Timer_Title" xml:space="preserve"><value>{0} at {1:t}</value></data>
+  <data name="Timer_Left" xml:space="preserve"><value>in {0:h\:mm\:ss}</value></data>
+  <data name="Timer_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Main_DropHint" xml:space="preserve"><value>Drag files onto this window to send them to your phone.</value></data>
+  <data name="Main_DropOverlay" xml:space="preserve"><value>Drop to send to your phone</value></data>
+  <data name="Main_Transfers" xml:space="preserve"><value>Transfers</value></data>
+  <data name="Main_Advanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="Set_Clipboard" xml:space="preserve"><value>Sync the clipboard (PC → phone automatically)</value></data>
+  <data name="Set_FocusTitle" xml:space="preserve"><value>Focus</value></data>
+  <data name="Set_DndFromPhone" xml:space="preserve"><value>Turn on Do Not Disturb when the phone does</value></data>
+  <data name="Set_DndToPhone" xml:space="preserve"><value>Send this PC&apos;s Do Not Disturb to the phone</value></data>
+  <data name="Set_SilentFromPhone" xml:space="preserve"><value>Mute the PC when the phone is silent or on vibrate</value></data>
+  <data name="Set_SilentToPhone" xml:space="preserve"><value>Silence the phone when the PC is muted</value></data>
+  <data name="Set_SaveFolder" xml:space="preserve"><value>Save received files to</value></data>
+  <data name="Set_Change" xml:space="preserve"><value>Change…</value></data>
+  <data name="Transfer_Files" xml:space="preserve"><value>{0} files</value></data>
+  <data name="Transfer_Waiting" xml:space="preserve"><value>Waiting for the phone…</value></data>
+  <data name="Transfer_Progress" xml:space="preserve"><value>{0} of {1} · {2}</value></data>
+  <data name="Transfer_Sent" xml:space="preserve"><value>Sent to {0}</value></data>
+  <data name="Transfer_Received" xml:space="preserve"><value>Received from {0}</value></data>
+  <data name="Transfer_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Transfer_Failed" xml:space="preserve"><value>Failed: {0}</value></data>
+</root>

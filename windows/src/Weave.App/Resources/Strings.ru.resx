@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Tray_Open" xml:space="preserve"><value>Открыть Weave</value></data>
+  <data name="Tray_Pair" xml:space="preserve"><value>Подключить телефон…</value></data>
+  <data name="Tray_Startup" xml:space="preserve"><value>Запускать вместе с Windows</value></data>
+  <data name="Tray_Exit" xml:space="preserve"><value>Выход</value></data>
+  <data name="Status_NoDevices" xml:space="preserve"><value>Телефоны ещё не подключены</value></data>
+  <data name="Status_Waiting" xml:space="preserve"><value>Ожидание телефона</value></data>
+  <data name="Status_Connected" xml:space="preserve"><value>Подключено: {0}</value></data>
+  <data name="Main_Devices" xml:space="preserve"><value>Устройства</value></data>
+  <data name="Main_PairButton" xml:space="preserve"><value>Подключить телефон</value></data>
+  <data name="Main_Unpair" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Main_Online" xml:space="preserve"><value>Подключён</value></data>
+  <data name="Main_LastSeen" xml:space="preserve"><value>Был в сети {0:g}</value></data>
+  <data name="Main_NeverSeen" xml:space="preserve"><value>Ещё не подключался</value></data>
+  <data name="Main_Empty" xml:space="preserve"><value>Подключите телефон, чтобы делиться буфером обмена, уведомлениями, файлами и не только.</value></data>
+  <data name="Pair_Title" xml:space="preserve"><value>Отсканируйте телефоном</value></data>
+  <data name="Pair_Steps" xml:space="preserve"><value>1. Откройте Weave на телефоне.
+2. Нажмите «Добавить ПК».
+3. Наведите камеру на этот код.</value></data>
+  <data name="Pair_Expires" xml:space="preserve"><value>Код действует ещё {0:m\:ss}</value></data>
+  <data name="Pair_Expired" xml:space="preserve"><value>Код истёк</value></data>
+  <data name="Pair_NewCode" xml:space="preserve"><value>Новый код</value></data>
+  <data name="Pair_Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Pair_NoNetwork" xml:space="preserve"><value>Локальная сеть не найдена. Подключитесь к Wi-Fi или Ethernet.</value></data>
+  <data name="Pair_Success" xml:space="preserve"><value>Подключено: {0}</value></data>
+  <data name="Footer_Info" xml:space="preserve"><value>Weave {0} · порт {1} · отпечаток {2}</value></data>
+  <data name="Error_Start" xml:space="preserve"><value>Weave не смог запустить сервер на порту {0}: {1}</value></data>
+  <data name="Confirm_Unpair" xml:space="preserve"><value>Удалить {0}? Телефон придётся подключать заново.</value></data>
+  <data name="Notify_Connected" xml:space="preserve"><value>{0} подключён</value></data>
+  <data name="Notify_Disconnected" xml:space="preserve"><value>{0} отключён</value></data>
+  <data name="Shell_SendToPhone" xml:space="preserve"><value>Отправить на телефон (Weave)</value></data>
+  <data name="Notify_DndUnavailable" xml:space="preserve"><value>Не удалось переключить «Не беспокоить» в этой сборке Windows, поэтому Фокус с телефона здесь не применится.</value></data>
+  <data name="Timer_WarnShutdown" xml:space="preserve"><value>ПК выключится в {0:t}. Отменить можно в меню трея или в окне Weave.</value></data>
+  <data name="Timer_WarnSleep" xml:space="preserve"><value>ПК уснёт в {0:t}. Отменить можно в меню трея или в окне Weave.</value></data>
+  <data name="Send_NoPhone" xml:space="preserve"><value>Телефон не подключён</value></data>
+  <data name="Notify_ReceivedOne" xml:space="preserve"><value>Получен файл {0} от {1}. Нажмите, чтобы открыть папку.</value></data>
+  <data name="Notify_ReceivedMany" xml:space="preserve"><value>Получено файлов: {0} от {1}. Нажмите, чтобы открыть папку.</value></data>
+  <data name="Notify_TransferFailed" xml:space="preserve"><value>Передача файлов не удалась: {0}</value></data>
+  <data name="Notify_TimerSet" xml:space="preserve"><value>{0} в {1:t}</value></data>
+  <data name="Tray_CancelTimer" xml:space="preserve"><value>Отменить: {0} в {1:t}</value></data>
+  <data name="Timer_Action_shutdown" xml:space="preserve"><value>Выключение</value></data>
+  <data name="Timer_Action_sleep" xml:space="preserve"><value>Сон</value></data>
+  <data name="Timer_Action_hibernate" xml:space="preserve"><value>Гибернация</value></data>
+  <data name="Timer_Action_restart" xml:space="preserve"><value>Перезагрузка</value></data>
+  <data name="Timer_Title" xml:space="preserve"><value>{0} в {1:t}</value></data>
+  <data name="Timer_Left" xml:space="preserve"><value>через {0:h\:mm\:ss}</value></data>
+  <data name="Timer_Cancel" xml:space="preserve"><value>Отменить</value></data>
+  <data name="Main_DropHint" xml:space="preserve"><value>Перетащите файлы в это окно, чтобы отправить их на телефон.</value></data>
+  <data name="Main_DropOverlay" xml:space="preserve"><value>Отпустите, чтобы отправить на телефон</value></data>
+  <data name="Main_Transfers" xml:space="preserve"><value>Передачи</value></data>
+  <data name="Main_Advanced" xml:space="preserve"><value>Дополнительно</value></data>
+  <data name="Set_Clipboard" xml:space="preserve"><value>Синхронизировать буфер обмена (ПК → телефон автоматически)</value></data>
+  <data name="Set_FocusTitle" xml:space="preserve"><value>Фокус</value></data>
+  <data name="Set_DndFromPhone" xml:space="preserve"><value>Включать «Не беспокоить», когда оно включено на телефоне</value></data>
+  <data name="Set_DndToPhone" xml:space="preserve"><value>Передавать «Не беспокоить» с ПК на телефон</value></data>
+  <data name="Set_SilentFromPhone" xml:space="preserve"><value>Выключать звук ПК, когда телефон в беззвучном или на вибрации</value></data>
+  <data name="Set_SilentToPhone" xml:space="preserve"><value>Включать беззвучный режим на телефоне, когда звук ПК выключен</value></data>
+  <data name="Set_SaveFolder" xml:space="preserve"><value>Сохранять полученные файлы в</value></data>
+  <data name="Set_Change" xml:space="preserve"><value>Изменить…</value></data>
+  <data name="Transfer_Files" xml:space="preserve"><value>Файлов: {0}</value></data>
+  <data name="Transfer_Waiting" xml:space="preserve"><value>Ждём телефон…</value></data>
+  <data name="Transfer_Progress" xml:space="preserve"><value>{0} из {1} · {2}</value></data>
+  <data name="Transfer_Sent" xml:space="preserve"><value>Отправлено на {0}</value></data>
+  <data name="Transfer_Received" xml:space="preserve"><value>Получено от {0}</value></data>
+  <data name="Transfer_Cancelled" xml:space="preserve"><value>Отменено</value></data>
+  <data name="Transfer_Failed" xml:space="preserve"><value>Ошибка: {0}</value></data>
+</root>

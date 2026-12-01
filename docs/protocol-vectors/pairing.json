@@ -1,0 +1,32 @@
+{
+  "description": "Pairing proof vectors (PROTOCOL.md §4). secret is hex; proofs are HMAC-SHA256 as lowercase hex.",
+  "secret": "000102030405060708090a0b0c0d0e0f",
+  "clientFp": "0e4b904a996c2ec51fdca669c42c3bf3a3c59164a41e66eec064ae67ac8d6e5e",
+  "hostFp": "3a0701689ad96214a3a7241d5da83e6b67b6fbdf5596aceab3411b0ba36c2784",
+  "clientProof": "d1b0660b732fde4649ddfe28472f332ba69737c49bc1543fe1bd2eda51b13eb8",
+  "hostProof": "edb12629f3ae6a93f0b51f955f9efd7526ac47e2b2e1d26ad1f2ac27169d957c",
+  "qrUri": "weave://pair?v=1&id=4f6b2c1e-8d3a-4e2b-9c1d-0a1b2c3d4e5f&n=Living%20Room%20PC&h=192.168.0.179,100.101.102.103&p=47800&fp=3a0701689ad96214a3a7241d5da83e6b67b6fbdf5596aceab3411b0ba36c2784&s=000102030405060708090a0b0c0d0e0f",
+  "qrParsed": {
+    "version": 1,
+    "hostId": "4f6b2c1e-8d3a-4e2b-9c1d-0a1b2c3d4e5f",
+    "name": "Living Room PC",
+    "hosts": ["192.168.0.179", "100.101.102.103"],
+    "port": 47800,
+    "fingerprint": "3a0701689ad96214a3a7241d5da83e6b67b6fbdf5596aceab3411b0ba36c2784",
+    "secret": "000102030405060708090a0b0c0d0e0f"
+  },
+  "envelopes": [
+    {
+      "json": "{\"v\":1,\"type\":\"hello\",\"id\":\"m1\",\"body\":{\"deviceId\":\"d1\",\"name\":\"Phone\",\"platform\":\"android\",\"appVersion\":\"0.1.0\",\"protocol\":1,\"capabilities\":[\"clipboard\"]}}",
+      "type": "hello",
+      "id": "m1",
+      "replyTo": null
+    },
+    {
+      "json": "{\"v\":1,\"type\":\"future.thing\",\"id\":\"m2\",\"replyTo\":\"m1\",\"extra\":42,\"body\":{\"x\":[1,2,3]}}",
+      "type": "future.thing",
+      "id": "m2",
+      "replyTo": "m1"
+    }
+  ]
+}
