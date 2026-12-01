@@ -1,0 +1,36 @@
+name: Bug report
+description: Something doesn't work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone
+      placeholder: "Tecno Spark 40 Pro, Android 15, HiOS 15.1"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows
+      placeholder: "Windows 11 25H2 (26200)"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Weave version
+      placeholder: "1.0.0"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "%LOCALAPPDATA%\\Weave\\logs\\weave.log and/or `adb logcat | findstr Weave`. Remove private data."
+      render: text

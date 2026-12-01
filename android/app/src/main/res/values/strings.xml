@@ -56,7 +56,7 @@
     <string name="setup_background">Background activity</string>
     <string name="setup_background_desc">The system currently forbids Weave from running in the background</string>
     <string name="setup_freezing">The system freezes Weave in the background</string>
-    <string name="setup_freezing_desc">Weave noticed it was frozen seconds after you left the app, which cuts the connection. Allow Weave in autostart / background management; this card disappears on its own once the freezing stops.</string>
+    <string name="setup_freezing_desc">Weave noticed it was frozen seconds after you left the app, which cuts the connection. Open Battery and choose “Unrestricted” (allow background activity). This card disappears on its own once the freezing stops.</string>
     <string name="allow">Allow</string>
     <string name="open">Open</string>
     <string name="channel_transfers">File transfers</string>
@@ -105,4 +105,22 @@
     <string name="screenshot_save_failed">Couldn’t save the screenshot</string>
     <string name="setup_dnd">Do Not Disturb access</string>
     <string name="setup_dnd_desc">Focus needs it to turn Do Not Disturb on and off together with the PC</string>
+    <string name="channel_ring">Find my phone</string>
+    <string name="channel_links">Links from the PC</string>
+    <string name="ring_title">Your PC is looking for this phone</string>
+    <string name="ring_text">Tap to stop the sound</string>
+    <string name="ring_stop">Stop</string>
+    <string name="link_from">Link from %1$s — tap to open</string>
+    <string name="text_from">Text from %1$s — copied</string>
+    <string name="remote_title">PC screen</string>
+    <string name="remote_subtitle">Watch and control a window or a monitor</string>
+    <string name="remote_pick">Pick what to show. The PC asks for permission the first time.</string>
+    <string name="remote_connecting">Waiting for the PC… Confirm on the PC if it asks.</string>
+    <string name="remote_denied">The PC user did not allow screen access</string>
+    <string name="remote_failed">Couldn’t open the PC screen</string>
+    <string name="remote_view_only">view only</string>
+    <string name="remote_type">Type on the PC</string>
+    <string name="remote_send">Send</string>
+    <string name="remote_send_enter">Send + Enter</string>
+    <string name="close">Close</string>
 </resources>

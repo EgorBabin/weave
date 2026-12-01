@@ -171,6 +171,22 @@ The receiver may send `file.progress` `{ "transferId", "bytes" }` (at most about
 
 * `screen.monitors` request `{}` → reply (same type, `replyTo` set) `{ "monitors": [ { "id": "\\\\.\\DISPLAY1", "name": "Display 1", "primary": true, "width": 2560, "height": 1440 } ] }`.
 * `screen.capture` `{ "monitor": "<id>" | "all" }` → the host answers with a `file.offer` (`purpose: "screenshot"`, `replyTo` = the request id) carrying one PNG, then streams it as in §6.
+## 11. Phone status and finding it (`phone`)
+
+* `battery.state` (phone → host) `{ "level": 0-100, "charging": true }`: sent after `hello` and whenever the level or charging state changes.
+* `phone.ring` (host → phone) `{ "ring": true | false }`: plays a loud alarm (even in silent mode) until stopped on the phone, until `ring: false`, or for 30 s.
+* `link.open` (host → phone) `{ "url": "https://…", "text": "optional" }`: the phone shows a notification. Tapping it opens the link; the text is also put on the phone clipboard. Android doesn't let background apps open activities, so a notification is the honest path.
+
+## 12. Remote screen (`remote`)
+
+Lets a phone watch, and optionally control, one PC monitor or one window.
+
+* `remote.targets` request `{}` → reply `{ "monitors": [MonitorInfo…], "windows": [ { "id": "<hwnd>", "title": "Claude", "app": "claude.exe" } ] }`.
+* `remote.start` `{ "target": "monitor:<id>" | "window:<id>", "maxWidth": 1600, "quality": 60 }` → the host answers `remote.started` `{ "streamId", "width", "height", "control": true|false }` with `replyTo`, or `error` (`denied` if the PC user declined).
+* Frames arrive as binary frames of kind `0x02`: `[0x02][streamId 16 bytes][seq uint32][JPEG bytes]`. After decoding a frame, the phone sends `remote.ack` `{ "streamId", "seq" }`. The host has at most two unacknowledged frames in flight, so the frame rate adapts to the link and nothing piles up.
+* `remote.input` `{ "streamId", "kind": "tap" | "rightTap" | "scroll" | "text" | "key", "x": 0..1, "y": 0..1, "dy": <wheel notches>, "text": "…", "key": "enter" | "backspace" | "escape" | "tab" }`. Coordinates are normalised to the streamed image. The host ignores input unless the PC user allowed control for this device.
+* `remote.stop` `{ "streamId" }` from either side. The host also stops when the session ends.
+* While a stream is active the host shows that the screen is being watched (tray icon and notification).
 ## Appendix A: capability namespaces
 
 | Namespace | Module | Status |
@@ -179,7 +195,9 @@ The receiver may send `file.progress` `{ "transferId", "bytes" }` (at most about
 | `notifications` | 3 | planned |
 | `focus` | 4 | implemented |
 | `power` | 5 | implemented |
-| `media`, `battery` | 5 | planned |
+| `phone` (battery, ring, links) | 5 | implemented |
+| `remote` | 7 | implemented |
+| `media` | 5 | planned |
 | `files` | 6 | implemented |
 | `screen` | 7 | screenshots implemented |
 | `unlock` | 9 | planned |

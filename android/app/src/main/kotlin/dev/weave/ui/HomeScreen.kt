@@ -73,8 +73,6 @@ import dev.weave.core.SetupState
 import dev.weave.net.ConnState
 import dev.weave.net.PcStatus
 import dev.weave.protocol.Fingerprint
-import dev.weave.ui.theme.AuroraBrush
-import dev.weave.ui.theme.IdleBrush
 import dev.weave.ui.theme.Online
 import dev.weave.ui.theme.Pending
 import kotlinx.coroutines.delay
@@ -95,6 +93,9 @@ class HomeActions(
   val powerNow: (String) -> Unit,
   val pickMonitor: (String) -> Unit,
   val closeMonitors: () -> Unit,
+  val openRemote: () -> Unit,
+  val pickRemote: (target: String, title: String) -> Unit,
+  val closeRemote: () -> Unit,
 )
 
 /** Live data for the quick-action area. */
@@ -103,6 +104,7 @@ class QuickState(
   val timer: dev.weave.feature.PcTimer?,
   val transfers: List<dev.weave.feature.Transfer>,
   val monitors: MonitorsUi,
+  val remoteTargets: RemoteTargetsUi,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -124,7 +126,7 @@ fun HomeScreen(
   var showPicker by rememberSaveable { mutableStateOf(false) }
 
   Scaffold(
-    topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
+    topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)) }) },
     snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
   ) { padding ->
     Column(
@@ -141,6 +143,7 @@ fun HomeScreen(
         PcHero(primary, onOpen = { showDetails = true }, onSwitch = { showPicker = true })
         if (!setup.isComplete) SetupCard(setup, actions.fixSetup)
         TransfersCard(quick.transfers, actions.cancelTransfer)
+        RemoteCard(enabled = primary.state is ConnState.Connected, onClick = actions.openRemote)
         QuickActionsGrid(primary.state is ConnState.Connected, quick.focusOn, quick.timer, actions.quick)
       }
       Text(
@@ -174,73 +177,11 @@ fun HomeScreen(
   PairingDialog(pairing, actions.dismissPairing)
   if (showTimer) TimerSheet(quick.timer, actions.setTimer, actions.cancelTimer, actions.powerNow, onDismissTimer)
   ScreenshotSheet(quick.monitors, actions.pickMonitor, actions.closeMonitors)
-}
-
-// ---------- Hero ----------
-
-private val heroBrush = AuroraBrush
-
-@Composable
-private fun EmptyHero(onAddPc: () -> Unit) {
-  Column(
-    Modifier.fillMaxWidth().padding(top = 48.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    Box(Modifier.size(112.dp).clip(CircleShape).background(heroBrush), contentAlignment = Alignment.Center) {
-      Icon(Icons.Outlined.Laptop, null, Modifier.size(56.dp), tint = Color.White)
-    }
-    Spacer(Modifier.height(24.dp))
-    Text(stringResource(R.string.home_empty_title), style = MaterialTheme.typography.headlineSmall)
-    Spacer(Modifier.height(8.dp))
-    Text(
-      stringResource(R.string.home_empty_text),
-      style = MaterialTheme.typography.bodyLarge,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-    )
-    Spacer(Modifier.height(28.dp))
-    Button(onClick = onAddPc) {
-      Icon(Icons.Outlined.QrCodeScanner, null)
-      Spacer(Modifier.width(8.dp))
-      Text(stringResource(R.string.add_pc))
-    }
-  }
+  RemoteSheet(quick.remoteTargets, actions.pickRemote, actions.closeRemote)
 }
 
 @Composable
-private fun PcHero(status: PcStatus, onOpen: () -> Unit, onSwitch: () -> Unit) {
-  val connected = status.state is ConnState.Connected
-  Surface(
-    shape = RoundedCornerShape(28.dp),
-    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen),
-  ) {
-    Column(Modifier.padding(vertical = 28.dp, horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-      Box(
-        Modifier
-          .size(96.dp)
-          .clip(CircleShape)
-          .background(if (connected) heroBrush else IdleBrush),
-        contentAlignment = Alignment.Center,
-      ) {
-        Icon(Icons.Outlined.Laptop, null, Modifier.size(48.dp), tint = Color.White)
-      }
-      Spacer(Modifier.height(16.dp))
-      Row(
-        Modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onSwitch).padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Text(status.pc.name, style = MaterialTheme.typography.headlineSmall)
-        Icon(Icons.Outlined.ExpandMore, stringResource(R.string.switch_pc), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-      }
-      Spacer(Modifier.height(8.dp))
-      StatusPill(status.state)
-    }
-  }
-}
-
-@Composable
-private fun StatusPill(state: ConnState) {
+internal fun StatusPill(state: ConnState) {
   Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
     Row(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
       Box(Modifier.size(8.dp).background(stateColor(state), CircleShape))
@@ -259,7 +200,7 @@ private fun stateColor(state: ConnState): Color = when (state) {
 }
 
 @Composable
-private fun stateText(state: ConnState): String = when (state) {
+internal fun stateText(state: ConnState): String = when (state) {
   is ConnState.Connected -> stringResource(R.string.state_connected_short)
   ConnState.Connecting -> stringResource(R.string.state_connecting)
   ConnState.NeedsRepair -> stringResource(R.string.state_needs_repair)

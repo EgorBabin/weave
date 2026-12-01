@@ -29,6 +29,7 @@ public partial class App : Application
     private readonly CancellationTokenSource _appCts = new();
     private TaskbarIcon? _tray;
     private MenuItem? _cancelTimerItem;
+    private MenuItem? _stopWatchItem;
     private MainWindow? _window;
     private string? _lastReceivedFolder;
     private bool _dndWarned;
@@ -44,6 +45,8 @@ public partial class App : Application
     public AppSettings Settings { get; private set; } = new();
     public FileTransfer Files { get; private set; } = null!;
     public PowerControl Power { get; private set; } = null!;
+    public PhoneFeature PhoneInfo { get; private set; } = null!;
+    public RemoteScreen Remote { get; private set; } = null!;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -66,10 +69,17 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        var firstRun = !File.Exists(Path.Combine(DataDir, "features.json"));
         Settings = AppSettings.Load(DataDir);
+        if (firstRun)
+        {
+            // Like any companion app: start with Windows by default (tray menu → "Start with Windows" to turn off).
+            SetStartup(true);
+            Settings.Save(DataDir);
+        }
         Host = new WeaveHost(DataDir, Version);
         Host.SessionsChanged += () => Dispatcher.BeginInvoke(UpdateTray);
-        Host.SessionStarted += s => Dispatcher.BeginInvoke(() => Notify(Loc.Format("Notify_Connected", s.Device.Name)));
+        // No toast on every (re)connect: the tray icon colour already says it.
         Host.Devices.Changed += () => Dispatcher.BeginInvoke(UpdateTray);
         CreateFeatures();
         Log.Info($"Focus platform: DND={Core.Platform.QuietHours.GetActive()?.ToString() ?? "unreadable"}, muted={Core.Platform.SystemAudio.GetMute()?.ToString() ?? "unknown"}");
@@ -111,10 +121,33 @@ public partial class App : Application
             Notify(Loc.Get("Notify_DndUnavailable"));
         });
 
+        PhoneInfo = new PhoneFeature(Host);
+        PhoneInfo.BatteryChanged += (_, _) => Dispatcher.BeginInvoke(() => { UpdateTray(); _window?.UpdateBattery(); });
+        PhoneInfo.LowBattery += (name, level) => Dispatcher.BeginInvoke(() => Notify(Loc.Format("Notify_LowBattery", name, level)));
+
+        Remote = new RemoteScreen(Host,
+            deviceId => Settings.RemoteAccess.TryGetValue(deviceId, out var a) ? a : RemoteAccess.Ask,
+            session => Dispatcher.InvokeAsync(() => AskRemoteAccess(session)).Task);
+        Remote.WatchingChanged += (device, watching) => Dispatcher.BeginInvoke(() =>
+        {
+            if (_stopWatchItem is not null) _stopWatchItem.Visibility = watching ? Visibility.Visible : Visibility.Collapsed;
+            _window?.OnWatchingChanged(device, watching);
+            if (watching) Notify(Loc.Format("Notify_Watching", device));
+            UpdateTray();
+        });
+
         Power = new PowerControl(Host, new WindowsPowerPlatform());
         Power.TimerChanged += t => Dispatcher.BeginInvoke(() => OnTimerChanged(t));
         Power.TimerWarning += t => Dispatcher.BeginInvoke(() =>
             Notify(Loc.Format(t.Action == "sleep" ? "Timer_WarnSleep" : "Timer_WarnShutdown", t.At.ToLocalTime())));
+    }
+
+    private RemoteAccess AskRemoteAccess(Core.Net.PeerSession session)
+    {
+        var dlg = new ConsentWindow(session.Device.Name);
+        var answer = dlg.ShowDialog() == true ? dlg.Result : RemoteAccess.Deny;
+        UpdateSettings(Settings with { RemoteAccess = new(Settings.RemoteAccess) { [session.Device.DeviceId] = answer } });
+        return answer;
     }
 
     public void UpdateSettings(AppSettings settings)
@@ -224,6 +257,9 @@ public partial class App : Application
         _cancelTimerItem = MenuItem("", () => Power.Cancel());
         _cancelTimerItem.Visibility = Visibility.Collapsed;
         menu.Items.Add(_cancelTimerItem);
+        _stopWatchItem = MenuItem(Loc.Get("Watch_Stop"), () => Remote.StopAll());
+        _stopWatchItem.Visibility = Visibility.Collapsed;
+        menu.Items.Add(_stopWatchItem);
         menu.Items.Add(new Separator());
         var startup = new MenuItem { Header = Loc.Get("Tray_Startup"), IsCheckable = true, IsChecked = IsStartupEnabled() };
         startup.Click += (_, _) => SetStartup(startup.IsChecked);
@@ -271,9 +307,14 @@ public partial class App : Application
         // Colored icon = a phone is connected, gray = nobody connected.
         var icon = sessions.Count > 0 ? IconOnline : IconOffline;
         if (!ReferenceEquals(_tray.IconSource, icon)) _tray.IconSource = icon;
-        _tray.ToolTipText = sessions.Count > 0
-            ? "Weave — " + Loc.Format("Status_Connected", string.Join(", ", sessions.Select(s => s.Device.Name)))
+        var tip = sessions.Count > 0
+            ? "Weave — " + string.Join(", ", sessions.Select(s =>
+                PhoneInfo.Battery(s.Device.DeviceId) is { } b ? $"{s.Device.Name} {b.Level}%{(b.Charging ? " ⚡" : "")}" : s.Device.Name))
             : "Weave — " + Loc.Get(Host.Devices.All.Count == 0 ? "Status_NoDevices" : "Status_Waiting");
+        if (Remote.IsWatched) tip += " · " + Loc.Get("Tray_Watching");
+        if (tip.Length > 120) tip = tip[..120]; // Shell_NotifyIcon tooltips are limited to 128 chars
+        try { if (_tray.ToolTipText != tip) _tray.ToolTipText = tip; }
+        catch (InvalidOperationException e) { Log.Warn($"Tray tooltip: {e.Message}"); }
         _window?.Refresh();
     }
 

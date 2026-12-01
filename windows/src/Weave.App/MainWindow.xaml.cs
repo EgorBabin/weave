@@ -3,12 +3,15 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using QRCoder;
 using Weave.Core;
 using Weave.Core.Features;
+using Weave.Core.Net;
+using Weave.Core.Protocol;
 using Weave.Core.Security;
 using Weave.Core.Storage;
 
@@ -22,6 +25,7 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<TransferRow> _transfers = [];
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _loadingSettings;
+    private bool _ringing;
 
     public MainWindow(App app)
     {
@@ -38,18 +42,106 @@ public partial class MainWindow : Window
         OnTimerChanged(app.Power.Timer);
     }
 
+    private PeerSession? Phone => Host.Sessions.FirstOrDefault();
+
     public void Refresh()
     {
         var online = Host.Sessions.Select(s => s.Device.DeviceId).ToHashSet();
         _rows.Clear();
         foreach (var d in Host.Devices.All.OrderBy(d => d.Name))
             _rows.Add(new DeviceRow(d, online.Contains(d.DeviceId)));
-
         EmptyText.Visibility = _rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        DropHint.Visibility = online.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        StatusText.Text = online.Count > 0
-            ? Loc.Format("Status_Connected", string.Join(", ", _rows.Where(r => r.IsOnline).Select(r => r.Name)))
-            : Loc.Get(_rows.Count == 0 ? "Status_NoDevices" : "Status_Waiting");
+
+        var phone = Phone;
+        Actions.IsEnabled = phone is not null;
+        if (phone is not null)
+        {
+            Hero.Background = (Brush)FindResource("HeroBrush");
+            HeroTitle.Text = phone.Device.Name;
+            HeroStatus.Text = Loc.Get("Hero_Connected");
+        }
+        else
+        {
+            Hero.Background = (Brush)FindResource("HeroIdleBrush");
+            var known = Host.Devices.All.FirstOrDefault();
+            HeroTitle.Text = known?.Name ?? Loc.Get("Hero_NoPhone");
+            HeroStatus.Text = Loc.Get(known is null ? "Hero_PairHint" : "Hero_Offline");
+            if (_ringing) SetRinging(false);
+        }
+        UpdateBattery();
+    }
+
+    public void UpdateBattery()
+    {
+        var phone = Phone;
+        var b = phone is null ? null : _app.PhoneInfo.Battery(phone.Device.DeviceId);
+        BatteryRow.Visibility = b is null ? Visibility.Collapsed : Visibility.Visible;
+        if (b is null) return;
+        BatteryFill.Width = Math.Max(2, 26 * b.Level / 100.0);
+        BatteryText.Text = $"{b.Level}%" + (b.Charging ? "  ⚡" : "");
+    }
+
+    // ---------- Actions ----------
+
+    private void OnSendFiles(object sender, RoutedEventArgs e)
+    {
+        var dlg = new OpenFileDialog { Multiselect = true, Title = Loc.Get("Act_SendFiles") };
+        if (dlg.ShowDialog(this) == true) _app.SendFiles(dlg.FileNames);
+    }
+
+    private void OnToggleLink(object sender, RoutedEventArgs e)
+    {
+        var show = LinkPanel.Visibility != Visibility.Visible;
+        LinkPanel.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (!show) return;
+        // Prefill with a link from the PC clipboard: the usual reason to open this.
+        try
+        {
+            if (Clipboard.ContainsText() && Clipboard.GetText().Trim() is { } t && Uri.IsWellFormedUriString(t, UriKind.Absolute))
+                LinkBox.Text = t;
+        }
+        catch (System.Runtime.InteropServices.COMException) { }
+        LinkBox.Focus();
+        LinkBox.SelectAll();
+    }
+
+    private async void OnSendLink(object sender, RoutedEventArgs e)
+    {
+        var text = LinkBox.Text.Trim();
+        if (text.Length == 0 || Phone is not { } phone) return;
+        var isUrl = Uri.TryCreate(text, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https";
+        await _app.PhoneInfo.OpenLinkAsync(phone, isUrl ? text : "", isUrl ? null : text);
+        LinkBox.Clear();
+        LinkPanel.Visibility = Visibility.Collapsed;
+        _app.Notify(Loc.Format("Link_Sent", phone.Device.Name));
+    }
+
+    private async void OnRing(object sender, RoutedEventArgs e)
+    {
+        if (Phone is not { } phone) return;
+        SetRinging(!_ringing);
+        await _app.PhoneInfo.RingAsync(phone, _ringing);
+        if (_ringing) _ = Task.Delay(TimeSpan.FromSeconds(30)).ContinueWith(_ => Dispatcher.BeginInvoke(() => SetRinging(false)));
+    }
+
+    private void SetRinging(bool ringing)
+    {
+        _ringing = ringing;
+        RingTitle.Text = Loc.Get(ringing ? "Act_FindStop" : "Act_Find");
+    }
+
+    public void OnWatchingChanged(string device, bool watching)
+    {
+        WatchPanel.Visibility = watching ? Visibility.Visible : Visibility.Collapsed;
+        WatchText.Text = Loc.Format("Watch_Active", device);
+    }
+
+    private void OnStopWatching(object sender, RoutedEventArgs e) => _app.Remote.StopAll();
+
+    private void OnResetRemote(object sender, RoutedEventArgs e)
+    {
+        _app.UpdateSettings(_app.Settings with { RemoteAccess = [] });
+        _app.Notify(Loc.Get("Set_RemoteResetDone"));
     }
 
     // ---------- Pairing ----------
@@ -144,7 +236,7 @@ public partial class MainWindow : Window
 
     private void OnDragOver(object sender, DragEventArgs e)
     {
-        var ok = e.Data.GetDataPresent(DataFormats.FileDrop);
+        var ok = e.Data.GetDataPresent(DataFormats.FileDrop) && Phone is not null;
         e.Effects = ok ? DragDropEffects.Copy : DragDropEffects.None;
         DropOverlay.Visibility = ok ? Visibility.Visible : Visibility.Collapsed;
         e.Handled = true;

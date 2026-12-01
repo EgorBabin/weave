@@ -85,6 +85,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
   private val _monitors = MutableStateFlow<MonitorsUi>(MonitorsUi.Hidden)
   val monitors: StateFlow<MonitorsUi> = _monitors.asStateFlow()
 
+  private val _remoteTargets = MutableStateFlow<RemoteTargetsUi>(RemoteTargetsUi.Hidden)
+  val remoteTargets: StateFlow<RemoteTargetsUi> = _remoteTargets.asStateFlow()
+
   private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 8)
   val events: SharedFlow<UiEvent> = _events
 
@@ -170,6 +173,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
       .onSuccess { _events.tryEmit(UiEvent.OpenScreenshot(it)) }
       .onFailure { message(R.string.screenshot_failed) }
     _monitors.value = MonitorsUi.Hidden
+  }
+
+  fun openRemotePicker() = viewModelScope.launch {
+    val conn = pc() ?: return@launch
+    _remoteTargets.value = RemoteTargetsUi.Loading
+    _remoteTargets.value = runCatching { weave.remote.targets(conn) }
+      .map { RemoteTargetsUi.Ready(it.windows.orEmpty(), it.monitors.orEmpty()) }
+      .getOrElse { message(R.string.remote_failed); RemoteTargetsUi.Hidden }
+  }
+
+  fun closeRemotePicker() {
+    _remoteTargets.value = RemoteTargetsUi.Hidden
   }
 
   private fun message(res: Int) = _events.tryEmit(UiEvent.Message(res))

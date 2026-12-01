@@ -46,7 +46,7 @@ class Identity(private val context: Context) {
     get() = Settings.Global.getString(context.contentResolver, "device_name")?.takeIf { it.isNotBlank() }
       ?: "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL}"
 
-  val model: String get() = "${Build.MANUFACTURER} ${Build.MODEL}"
+  val model: String get() = if (Build.MODEL.startsWith(Build.MANUFACTURER, ignoreCase = true)) Build.MODEL else "${Build.MANUFACTURER} ${Build.MODEL}"
 
   @Synchronized
   private fun ensureKey() {

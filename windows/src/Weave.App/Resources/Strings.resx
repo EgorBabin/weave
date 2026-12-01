@@ -69,4 +69,33 @@
   <data name="Transfer_Received" xml:space="preserve"><value>Received from {0}</value></data>
   <data name="Transfer_Cancelled" xml:space="preserve"><value>Cancelled</value></data>
   <data name="Transfer_Failed" xml:space="preserve"><value>Failed: {0}</value></data>
+  <data name="Hero_Connected" xml:space="preserve"><value>Connected</value></data>
+  <data name="Hero_Offline" xml:space="preserve"><value>Not connected — open Weave on the phone</value></data>
+  <data name="Hero_NoPhone" xml:space="preserve"><value>No phone yet</value></data>
+  <data name="Hero_PairHint" xml:space="preserve"><value>Pair your phone to get started</value></data>
+  <data name="Act_SendFiles" xml:space="preserve"><value>Send files</value></data>
+  <data name="Act_SendFilesHint" xml:space="preserve"><value>or drop them here</value></data>
+  <data name="Act_Link" xml:space="preserve"><value>Link or text</value></data>
+  <data name="Act_LinkHint" xml:space="preserve"><value>opens on the phone</value></data>
+  <data name="Act_Find" xml:space="preserve"><value>Find phone</value></data>
+  <data name="Act_FindStop" xml:space="preserve"><value>Stop ringing</value></data>
+  <data name="Act_FindHint" xml:space="preserve"><value>rings even on silent</value></data>
+  <data name="Link_Title" xml:space="preserve"><value>Send to phone</value></data>
+  <data name="Link_Hint" xml:space="preserve"><value>A link opens on the phone with one tap; text lands in its clipboard.</value></data>
+  <data name="Link_Send" xml:space="preserve"><value>Send</value></data>
+  <data name="Link_Sent" xml:space="preserve"><value>Sent to {0}</value></data>
+  <data name="Watch_Active" xml:space="preserve"><value>{0} is watching this screen</value></data>
+  <data name="Watch_Stop" xml:space="preserve"><value>Stop screen sharing</value></data>
+  <data name="Tray_Watching" xml:space="preserve"><value>screen shared</value></data>
+  <data name="Notify_Watching" xml:space="preserve"><value>{0} is now watching your screen</value></data>
+  <data name="Notify_LowBattery" xml:space="preserve"><value>{0}: battery at {1}%</value></data>
+  <data name="Consent_Title" xml:space="preserve"><value>Let {0} see your screen?</value></data>
+  <data name="Consent_Text" xml:space="preserve"><value>The phone will see the window or monitor it picks. With control it can also click, scroll and type. You can stop it any time from the tray, and change your answer in Weave → Advanced.</value></data>
+  <data name="Consent_Deny" xml:space="preserve"><value>Don&apos;t allow</value></data>
+  <data name="Consent_View" xml:space="preserve"><value>View only</value></data>
+  <data name="Consent_Control" xml:space="preserve"><value>View and control</value></data>
+  <data name="Set_RemoteTitle" xml:space="preserve"><value>Remote screen</value></data>
+  <data name="Set_RemoteHint" xml:space="preserve"><value>Phones ask once; your answer is remembered.</value></data>
+  <data name="Set_RemoteReset" xml:space="preserve"><value>Ask again</value></data>
+  <data name="Set_RemoteResetDone" xml:space="preserve"><value>Phones will ask again before showing the screen</value></data>
 </root>

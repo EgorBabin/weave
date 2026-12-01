@@ -121,7 +121,7 @@ class FileFeature(
     }
     connections.registerHandler(FeatureTypes.FILE_END) { _, e -> onEnd(e.bodyAs()) }
     connections.registerHandler(FeatureTypes.FILE_CANCEL) { _, e -> onRemoteCancel(e.bodyAs<FileCancelBody>().transferId) }
-    connections.binaryHandler = { _, data -> onChunk(data) }
+    connections.registerBinary(BinaryFrame.KIND_FILE_CHUNK) { _, data -> onChunk(data) }
     createChannel()
   }
 

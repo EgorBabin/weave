@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
         val timer by vm.timer.collectAsStateWithLifecycle()
         val transfers by vm.transfers.collectAsStateWithLifecycle()
         val monitors by vm.monitors.collectAsStateWithLifecycle()
+        val remoteTargets by vm.remoteTargets.collectAsStateWithLifecycle()
         var showTimer by rememberSaveable { mutableStateOf(false) }
         val snackbar = remember { SnackbarHostState() }
 
@@ -130,6 +131,9 @@ class MainActivity : ComponentActivity() {
             powerNow = vm::power,
             pickMonitor = { vm.screenshot(it) },
             closeMonitors = vm::closeScreenshotPicker,
+            openRemote = { vm.openRemotePicker() },
+            pickRemote = { target, title -> vm.closeRemotePicker(); dev.weave.ui.RemoteActivity.open(this@MainActivity, target, title) },
+            closeRemote = vm::closeRemotePicker,
           )
         }
 
@@ -140,7 +144,7 @@ class MainActivity : ComponentActivity() {
           pairing = pairing,
           phoneName = vm.phoneName,
           phoneFingerprint = vm.phoneFingerprint,
-          quick = QuickState(focusOn, timer, transfers, monitors),
+          quick = QuickState(focusOn, timer, transfers, monitors, remoteTargets),
           showTimer = showTimer,
           onDismissTimer = { showTimer = false },
           snackbar = snackbar,

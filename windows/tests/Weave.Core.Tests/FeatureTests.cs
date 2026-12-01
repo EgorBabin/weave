@@ -50,6 +50,87 @@ public class FeatureTests
         Assert.Null(msg.BodyAs<FocusStateBody>().Silent);
     }
 
+    private sealed class FakeClipboard : IClipboardPlatform
+    {
+        public event Action<ClipContent>? Changed;
+        public List<ClipContent> Set { get; } = [];
+        public void Raise(ClipContent c) => Changed?.Invoke(c);
+        void IClipboardPlatform.Set(ClipContent content) => Set.Add(content);
+    }
+
+    [Fact]
+    public async Task Clipboard_CopiedWhileOffline_ArrivesOnConnect_AndDoesNotEcho()
+    {
+        var clip = new FakeClipboard();
+        ClipboardSync? sync = null;
+        await using var h = HostHarness.Create(host => sync = new ClipboardSync(host, clip, () => true));
+        await h.StartAsync();
+
+        // Copied on the PC while no phone is connected…
+        clip.Raise(new ClipContent("text", "https://example.com", null, false));
+        await Task.Delay(50);
+
+        // …is delivered right after the phone's hello.
+        using var phone = await h.PairPhoneAsync(Capabilities.Clipboard);
+        var msg = await phone.ExpectAsync(FeatureTypes.ClipboardSet);
+        Assert.Equal("https://example.com", msg.BodyAs<ClipboardSetBody>().Text);
+
+        // Phone sends its clipboard → PC applies it and does not bounce it back.
+        var fromPhone = new ClipContent("text", "from phone", null, false);
+        await phone.SendAsync(FeatureTypes.ClipboardSet, new ClipboardSetBody("text", "from phone", null, null, fromPhone.Hash));
+        await WaitUntil(() => clip.Set.Count == 1);
+        clip.Raise(fromPhone); // the OS reports the change we just made
+        clip.Raise(new ClipContent("text", "next", null, false));
+        var next = await phone.ExpectAsync(FeatureTypes.ClipboardSet);
+        Assert.Equal("next", next.BodyAs<ClipboardSetBody>().Text);
+
+        // Sensitive content never leaves the PC.
+        clip.Raise(new ClipContent("text", "hunter2", null, true));
+        clip.Raise(new ClipContent("text", "after secret", null, false));
+        Assert.Equal("after secret", (await phone.ExpectAsync(FeatureTypes.ClipboardSet)).BodyAs<ClipboardSetBody>().Text);
+    }
+
+    [Fact]
+    public async Task RemoteScreen_StreamsFramesWhenAllowed_AndRefusesWhenDenied()
+    {
+        if (Environment.GetEnvironmentVariable("CI") == "true") return; // hosted runners have no interactive desktop to capture
+        var access = RemoteAccess.Control;
+        await using var h = HostHarness.Create(host => _ = new RemoteScreen(host, _ => access, _ => Task.FromResult(RemoteAccess.Deny)));
+        await h.StartAsync();
+        using var phone = await h.PairPhoneAsync(Capabilities2.Remote);
+
+        await phone.SendAsync(PhoneTypes.RemoteTargets, new EmptyBody());
+        var targets = (await phone.ExpectAsync(PhoneTypes.RemoteTargets)).BodyAs<RemoteTargetsBody>();
+        Assert.NotEmpty(targets.Monitors!);
+
+        await phone.SendAsync(PhoneTypes.RemoteStart, new RemoteStartBody("monitor:" + targets.Monitors![0].Id, 640, 50));
+        var started = (await phone.ExpectAsync(PhoneTypes.RemoteStarted)).BodyAs<RemoteStartedBody>();
+        Assert.True(started.Control);
+        Assert.True(started.Width <= 640);
+
+        // First binary frame is a JPEG for this stream.
+        // (Cancelling ClientWebSocket.ReceiveAsync aborts the socket, so read without a token: frames keep coming.)
+        byte[] frame;
+        var buf = new byte[4 * 1024 * 1024];
+        while (true)
+        {
+            using var ms = new MemoryStream();
+            System.Net.WebSockets.WebSocketReceiveResult r;
+            do { r = await phone.Socket.ReceiveAsync(buf, CancellationToken.None); ms.Write(buf, 0, r.Count); } while (!r.EndOfMessage);
+            if (r.MessageType == System.Net.WebSockets.WebSocketMessageType.Binary) { frame = ms.ToArray(); break; }
+        }
+        Assert.Equal(RemoteFrame.Kind, frame[0]);
+        Assert.Equal(new byte[] { 0xFF, 0xD8 }, frame[RemoteFrame.HeaderSize..(RemoteFrame.HeaderSize + 2)]); // JPEG SOI
+        await phone.SendAsync(PhoneTypes.RemoteAck, new RemoteAckBody(started.StreamId, 1));
+
+        await phone.SendAsync(PhoneTypes.RemoteStop, new RemoteStopBody(started.StreamId));
+
+        access = RemoteAccess.Deny;
+        await phone.SendAsync(PhoneTypes.RemoteStart, new RemoteStartBody("monitor:" + targets.Monitors![0].Id));
+        var err = await phone.ExpectAsync(MessageTypes.Error);
+        Assert.Equal("denied", err.BodyAs<ErrorBody>().Code);
+    }
+
     [Fact]
     public void EchoGuard_ExpiresAfterWindow()
     {

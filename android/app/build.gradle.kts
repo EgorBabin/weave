@@ -23,8 +23,8 @@ android {
     applicationId = "dev.weave"
     minSdk = 26
     targetSdk = 37
-    versionCode = 1
-    versionName = "0.1.0"
+    versionCode = 100
+    versionName = "1.0.0"
   }
 
   signingConfigs {

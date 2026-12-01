@@ -32,6 +32,8 @@ class WeaveApp : Application() {
   lateinit var focus: FocusFeature private set
   lateinit var files: FileFeature private set
   lateinit var control: PcControl private set
+  lateinit var phone: dev.weave.feature.PhoneFeature private set
+  lateinit var remote: dev.weave.feature.RemoteFeature private set
 
   /** Background work that must outlive screens (transfers). */
   val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -59,6 +61,8 @@ class WeaveApp : Application() {
     focus = FocusFeature(this, connections)
     files = FileFeature(this, connections, appScope)
     control = PcControl(connections, files)
+    phone = dev.weave.feature.PhoneFeature(this, connections)
+    remote = dev.weave.feature.RemoteFeature(connections)
     registerActivityLifecycleCallbacks(VisibilityTracker())
   }
 

@@ -3,14 +3,15 @@ package dev.weave.ui.theme
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-// "Aurora" palette: violet → magenta → coral on soft lavender (light) or deep night (dark).
-val Violet = Color(0xFF6C4DFF)
-val Magenta = Color(0xFFC04CFD)
-val Coral = Color(0xFFFF6A88)
-val Amber = Color(0xFFFFA24C)
+// "Graphite & Tangerine": warm neutrals with one confident accent.
+val Tangerine = Color(0xFFFF6B2C)
+val TangerineDeep = Color(0xFFF2621F)
+val Coral = Color(0xFFF04438)
+val Graphite = Color(0xFF2B2B30)
 
-val AuroraBrush = Brush.linearGradient(listOf(Violet, Magenta, Coral))
-val IdleBrush = Brush.linearGradient(listOf(Color(0xFF8E8AA3), Color(0xFFB9B5CC)))
+/** Hero gradient when connected / offline. */
+val LiveBrush = Brush.linearGradient(listOf(Color(0xFFFF8A3D), Coral))
+val IdleBrush = Brush.linearGradient(listOf(Color(0xFF4A4A52), Color(0xFF2C2C33)))
 
-val Online = Color(0xFF2FD47A)
-val Pending = Color(0xFFFFB020)
+val Online = Color(0xFF22C55E)
+val Pending = Color(0xFFF5A524)

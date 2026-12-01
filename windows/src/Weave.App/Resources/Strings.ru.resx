@@ -69,4 +69,33 @@
   <data name="Transfer_Received" xml:space="preserve"><value>Получено от {0}</value></data>
   <data name="Transfer_Cancelled" xml:space="preserve"><value>Отменено</value></data>
   <data name="Transfer_Failed" xml:space="preserve"><value>Ошибка: {0}</value></data>
+  <data name="Hero_Connected" xml:space="preserve"><value>Подключён</value></data>
+  <data name="Hero_Offline" xml:space="preserve"><value>Не на связи — откройте Weave на телефоне</value></data>
+  <data name="Hero_NoPhone" xml:space="preserve"><value>Телефон не подключён</value></data>
+  <data name="Hero_PairHint" xml:space="preserve"><value>Подключите телефон, чтобы начать</value></data>
+  <data name="Act_SendFiles" xml:space="preserve"><value>Отправить файлы</value></data>
+  <data name="Act_SendFilesHint" xml:space="preserve"><value>или перетащите сюда</value></data>
+  <data name="Act_Link" xml:space="preserve"><value>Ссылка или текст</value></data>
+  <data name="Act_LinkHint" xml:space="preserve"><value>откроется на телефоне</value></data>
+  <data name="Act_Find" xml:space="preserve"><value>Найти телефон</value></data>
+  <data name="Act_FindStop" xml:space="preserve"><value>Остановить звонок</value></data>
+  <data name="Act_FindHint" xml:space="preserve"><value>звонит даже в беззвучном</value></data>
+  <data name="Link_Title" xml:space="preserve"><value>Отправить на телефон</value></data>
+  <data name="Link_Hint" xml:space="preserve"><value>Ссылка откроется на телефоне одним касанием, текст попадёт в его буфер.</value></data>
+  <data name="Link_Send" xml:space="preserve"><value>Отправить</value></data>
+  <data name="Link_Sent" xml:space="preserve"><value>Отправлено на {0}</value></data>
+  <data name="Watch_Active" xml:space="preserve"><value>{0} смотрит этот экран</value></data>
+  <data name="Watch_Stop" xml:space="preserve"><value>Остановить показ экрана</value></data>
+  <data name="Tray_Watching" xml:space="preserve"><value>экран показывается</value></data>
+  <data name="Notify_Watching" xml:space="preserve"><value>{0} теперь видит ваш экран</value></data>
+  <data name="Notify_LowBattery" xml:space="preserve"><value>{0}: заряд {1}%</value></data>
+  <data name="Consent_Title" xml:space="preserve"><value>Разрешить {0} видеть экран?</value></data>
+  <data name="Consent_Text" xml:space="preserve"><value>Телефон увидит выбранное окно или монитор. С управлением он сможет нажимать, прокручивать и печатать. Остановить можно в любой момент из трея, а изменить ответ — в Weave → Дополнительно.</value></data>
+  <data name="Consent_Deny" xml:space="preserve"><value>Запретить</value></data>
+  <data name="Consent_View" xml:space="preserve"><value>Только просмотр</value></data>
+  <data name="Consent_Control" xml:space="preserve"><value>Просмотр и управление</value></data>
+  <data name="Set_RemoteTitle" xml:space="preserve"><value>Удалённый экран</value></data>
+  <data name="Set_RemoteHint" xml:space="preserve"><value>Телефон спрашивает один раз, ответ запоминается.</value></data>
+  <data name="Set_RemoteReset" xml:space="preserve"><value>Спрашивать снова</value></data>
+  <data name="Set_RemoteResetDone" xml:space="preserve"><value>Телефоны снова будут спрашивать перед показом экрана</value></data>
 </root>

@@ -54,7 +54,7 @@
     <string name="setup_background">Фоновая активность</string>
     <string name="setup_background_desc">Сейчас система запрещает Weave работать в фоне</string>
     <string name="setup_freezing">Система замораживает Weave в фоне</string>
-    <string name="setup_freezing_desc">Weave заметил, что его замораживают через несколько секунд после выхода, и связь рвётся. Разрешите Weave автозапуск и работу в фоне — плашка исчезнет сама, когда заморозка прекратится.</string>
+    <string name="setup_freezing_desc">Weave заметил, что его замораживают через несколько секунд после выхода, и связь рвётся. Откройте «Батарея» и выберите «Без ограничений» (разрешить работу в фоне). Плашка исчезнет сама, когда заморозка прекратится.</string>
     <string name="allow">Разрешить</string>
     <string name="open">Открыть</string>
     <string name="channel_transfers">Передача файлов</string>
@@ -103,4 +103,22 @@
     <string name="screenshot_save_failed">Не удалось сохранить скриншот</string>
     <string name="setup_dnd">Доступ к «Не беспокоить»</string>
     <string name="setup_dnd_desc">Нужен Фокусу, чтобы включать и выключать «Не беспокоить» вместе с ПК</string>
+    <string name="channel_ring">Поиск телефона</string>
+    <string name="channel_links">Ссылки с ПК</string>
+    <string name="ring_title">Компьютер ищет этот телефон</string>
+    <string name="ring_text">Нажмите, чтобы выключить звук</string>
+    <string name="ring_stop">Остановить</string>
+    <string name="link_from">Ссылка с %1$s — нажмите, чтобы открыть</string>
+    <string name="text_from">Текст с %1$s — скопирован</string>
+    <string name="remote_title">Экран компьютера</string>
+    <string name="remote_subtitle">Смотреть и управлять окном или монитором</string>
+    <string name="remote_pick">Выберите, что показать. В первый раз компьютер спросит разрешение.</string>
+    <string name="remote_connecting">Ждём компьютер… Подтвердите на ПК, если он спросит.</string>
+    <string name="remote_denied">На компьютере не разрешили доступ к экрану</string>
+    <string name="remote_failed">Не удалось открыть экран компьютера</string>
+    <string name="remote_view_only">только просмотр</string>
+    <string name="remote_type">Ввод текста на ПК</string>
+    <string name="remote_send">Отправить</string>
+    <string name="remote_send_enter">Отправить + Enter</string>
+    <string name="close">Закрыть</string>
 </resources>

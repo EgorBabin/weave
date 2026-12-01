@@ -12,6 +12,11 @@ import dev.weave.core.PairedPcStore
 import dev.weave.protocol.EmptyBody
 import dev.weave.protocol.Envelope
 import dev.weave.protocol.MessageTypes
+import dev.weave.protocol.ErrorBody
+import dev.weave.protocol.ProtocolJson
+import dev.weave.protocol.bodyAs
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeout
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArraySet
 import kotlinx.coroutines.CoroutineScope
@@ -53,8 +58,36 @@ class ConnectionManager(
     handlers[type] = handler
   }
 
-  /** Binary frames (file chunks). */
-  var binaryHandler: (suspend (PcConnection, ByteArray) -> Unit)? = null
+  /** Binary frames by kind byte (0x01 file chunk, 0x02 remote frame). */
+  private val binaryHandlers = ConcurrentHashMap<Byte, suspend (PcConnection, ByteArray) -> Unit>()
+
+  fun registerBinary(kind: Byte, handler: suspend (PcConnection, ByteArray) -> Unit) {
+    binaryHandlers[kind] = handler
+  }
+
+  private val pending = ConcurrentHashMap<String, CompletableDeferred<Envelope>>()
+
+  /**
+   * Sends a request and waits for the message whose `replyTo` is its id (a typed reply or `error`).
+   * Throws [RequestError] for `error` replies.
+   */
+  suspend inline fun <reified T> request(conn: PcConnection, type: String, body: T, timeoutMs: Long = 15_000): Envelope {
+    val id = ProtocolJson.newId()
+    val reply = registerPending(id)
+    try {
+      if (!conn.sendRaw(ProtocolJson.encode(type, body, id = id))) throw java.io.IOException("not connected")
+      val env = withTimeout(timeoutMs) { reply.await() }
+      if (env.type == MessageTypes.ERROR) throw RequestError(env.bodyAs<ErrorBody>())
+      return env
+    } finally {
+      unregisterPending(id)
+    }
+  }
+
+  fun registerPending(id: String) = CompletableDeferred<Envelope>().also { pending[id] = it }
+  fun unregisterPending(id: String) { pending.remove(id) }
+
+  class RequestError(val error: ErrorBody) : Exception("${error.code}: ${error.message}")
 
   private val sessionListeners = CopyOnWriteArraySet<(PcConnection) -> Unit>()
 
@@ -118,7 +151,7 @@ class ConnectionManager(
       if (existing == null) {
         val conn = PcConnection(
           pc, identity, store, discovery, appVersion, { capabilities.toList() }, ::dispatch,
-          onBinary = { c, data -> binaryHandler?.invoke(c, data) },
+          onBinary = { c, data -> if (data.isNotEmpty()) binaryHandlers[data[0]]?.invoke(c, data) },
           onSession = { c -> sessionListeners.forEach { l -> runCatching { l(c) } } },
           onUnpaired = { id -> Log.i(TAG, "PC $id unpaired us"); store.remove(id) },
         )
@@ -135,6 +168,7 @@ class ConnectionManager(
   }
 
   private suspend fun dispatch(conn: PcConnection, env: Envelope) {
+    env.replyTo?.let { pending[it]?.complete(env) } // answers to request()
     handlers[env.type]?.invoke(conn, env) // unknown types are ignored (PROTOCOL.md §3)
   }
 

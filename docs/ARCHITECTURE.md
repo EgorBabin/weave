@@ -46,9 +46,21 @@ tools/                   developer scripts (env, adb helpers)
 * After pairing, every connection is mutual TLS. A peer whose fingerprint is not pinned is rejected during the handshake.
 * The unlock feature never sends the Windows password over the network. It is stored DPAPI-encrypted on the PC. The phone sends a one-time, signed, short-lived unlock token that the PC verifies (replay protection, rate limiting).
 
-## Optional "superpower" mode (Shizuku)
+## Features at a glance
 
-The app is fully usable without Shizuku. When Shizuku is running and the user has granted it, extra features unlock: silent phone screenshots (`screencap`), screen lock via `input keyevent`, the experimental automatic clipboard sync, and access to sensitive notification content. Without root, Shizuku has to be started again after each phone reboot, and the UI says so.
+| Feature | Phone (Android) | PC (Windows) |
+|---------|-----------------|--------------|
+| Clipboard | `ClipboardFeature`: writes in the background; reads only with focus (`ClipboardActivity` from notification button / QS tile / share sheet) | `ClipboardSync` + `WpfClipboard` (`AddClipboardFormatListener`); keeps the latest copy for 10 min and delivers it on reconnect |
+| Files & screenshots | `FileFeature`: MediaStore `Download/Weave`, progress notifications, OkHttp queue back-pressure | `FileTransfer` (streamed chunks, SHA-256 per file), `ScreenFeature` (GDI capture → PNG) |
+| Focus | `FocusFeature`: interruption filter + ringer receivers, loop guard | `FocusSync` + `QuietHours` (undocumented COM + WNF), `SystemAudio` (Core Audio mute) |
+| Power | `PcControl` UI → `power.*` | `PowerControl`: lock/sleep (Modern Standby aware)/hibernate/restart/shutdown, timer with warning |
+| Remote screen | `RemoteFeature` + `RemoteActivity` (tap/long-press/drag/pinch, text input) | `RemoteScreen` + `Desktop` (`PrintWindow` per window, JPEG frames with ack-based pacing, `SendInput`), consent per device |
+| Phone status | `PhoneFeature`: battery, find-my-phone alarm, links as notifications | `PhoneFeature`: battery in tray, low-battery alert, ring/link senders |
+| Background health | `FreezeWatch` detects OEM freezing via uptime gaps; `Setup` lists only missing permissions | — |
+
+## Optional "superpower" mode (Shizuku) — planned
+
+Not in 1.0. The plan: with Shizuku running, silent phone screenshots (`screencap`), lock via `input keyevent`, access to sensitive notification content, and turning off DND that the user started on the phone (`cmd notification set_dnd`). Without root, Shizuku must be restarted after every phone reboot; the UI will say so.
 
 ## Constraints we design around
 

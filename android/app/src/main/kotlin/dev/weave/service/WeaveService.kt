@@ -40,6 +40,7 @@ class WeaveService : LifecycleService() {
     app.connections.start(lifecycleScope + Dispatchers.Default)
     app.freezeWatch.start(lifecycleScope)
     app.focus.start()
+    app.phone.start()
     lifecycleScope.launch {
       app.connections.statuses
         .map { list -> list.map { it.pc.name to it.state.javaClass } }
@@ -63,6 +64,7 @@ class WeaveService : LifecycleService() {
 
   override fun onDestroy() {
     app.focus.stop()
+    app.phone.stop()
     app.freezeWatch.stop()
     app.connections.stop()
     super.onDestroy()
@@ -90,10 +92,16 @@ class WeaveService : LifecycleService() {
       this, 0, Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
       PendingIntent.FLAG_IMMUTABLE,
     )
+    // One-tap "send clipboard" from anywhere: the transparent activity takes focus, reads, sends, closes.
+    val sendClip = PendingIntent.getActivity(
+      this, 1, Intent(this, dev.weave.ui.ClipboardActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+      PendingIntent.FLAG_IMMUTABLE,
+    )
     return NotificationCompat.Builder(this, CHANNEL_ID)
       .setSmallIcon(R.drawable.ic_stat_weave)
       .setContentTitle(text)
       .setContentIntent(open)
+      .apply { if (connected.isNotEmpty()) addAction(0, getString(R.string.tile_clipboard), sendClip) }
       .setOngoing(true)
       .setSilent(true)
       .setShowWhen(false)

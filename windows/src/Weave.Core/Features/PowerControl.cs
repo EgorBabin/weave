@@ -18,7 +18,7 @@ public sealed class WindowsPowerPlatform : IPowerPlatform
         switch (action)
         {
             case "lock": LockWorkStation(); break;
-            case "sleep": SetSuspendState(false, false, false); break;
+            case "sleep": Sleep(); break;
             case "hibernate": SetSuspendState(true, false, false); break;
             case "restart": Shutdown("/r /t 0"); break;
             case "shutdown": Shutdown("/s /t 0"); break;
@@ -26,11 +26,39 @@ public sealed class WindowsPowerPlatform : IPowerPlatform
         }
     }
 
+    /// <summary>
+    /// Modern Standby (S0 low power idle) laptops have no S3: SetSuspendState(false) silently hibernates there.
+    /// On those we do what the power button does — lock and switch the display off — and Windows drops into
+    /// standby by itself. Classic S3 machines get a real suspend.
+    /// </summary>
+    private static void Sleep()
+    {
+        if (SupportsModernStandby())
+        {
+            LockWorkStation();
+            Thread.Sleep(500);
+            SendMessage(new IntPtr(0xFFFF) /* HWND_BROADCAST */, 0x0112 /* WM_SYSCOMMAND */, new IntPtr(0xF170) /* SC_MONITORPOWER */, new IntPtr(2));
+        }
+        else
+        {
+            SetSuspendState(false, false, false);
+        }
+    }
+
+    internal static bool SupportsModernStandby()
+    {
+        // SYSTEM_POWER_CAPABILITIES.AoAc (byte offset 20) = "always on, always connected" = S0 low power idle.
+        var caps = new byte[76];
+        return GetPwrCapabilities(caps) && caps[20] != 0;
+    }
+
     private static void Shutdown(string args) =>
         Process.Start(new ProcessStartInfo("shutdown.exe", args) { CreateNoWindow = true, UseShellExecute = false });
 
     [DllImport("user32.dll")] private static extern bool LockWorkStation();
     [DllImport("powrprof.dll")] private static extern bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent);
+    [DllImport("powrprof.dll")] private static extern bool GetPwrCapabilities(byte[] capabilities);
+    [DllImport("user32.dll")] private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 }
 
 public sealed record PowerTimer(string Action, DateTimeOffset At);

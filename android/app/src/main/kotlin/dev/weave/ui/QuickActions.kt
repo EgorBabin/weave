@@ -1,5 +1,6 @@
 package dev.weave.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -105,21 +106,28 @@ private fun Tile(
 ) {
   val colors = MaterialTheme.colorScheme
   Surface(
-    shape = RoundedCornerShape(22.dp),
+    shape = RoundedCornerShape(24.dp),
     color = if (active) colors.primary else colors.surfaceContainerHigh,
     contentColor = if (active) colors.onPrimary else colors.onSurface,
-    modifier = modifier.clip(RoundedCornerShape(22.dp)).clickable(enabled = enabled, onClick = onClick),
+    modifier = modifier.clip(RoundedCornerShape(24.dp)).clickable(enabled = enabled, onClick = onClick),
   ) {
     Column(Modifier.padding(16.dp).alpha(if (enabled) 1f else 0.4f)) {
-      Icon(icon, null, Modifier.size(28.dp), tint = if (active) colors.onPrimary else colors.primary)
-      Spacer(Modifier.height(12.dp))
-      Text(label, style = MaterialTheme.typography.titleSmall)
+      androidx.compose.foundation.layout.Box(
+        Modifier.size(40.dp).androidxBackground(if (active) colors.onPrimary.copy(alpha = 0.2f) else colors.primaryContainer),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(icon, null, Modifier.size(22.dp), tint = if (active) colors.onPrimary else colors.primary)
+      }
+      Spacer(Modifier.height(14.dp))
+      Text(label, style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
       Text(subtitle, style = MaterialTheme.typography.bodySmall,
         color = if (active) colors.onPrimary.copy(alpha = 0.85f) else colors.onSurfaceVariant)
     }
   }
 }
 
+private fun Modifier.androidxBackground(color: androidx.compose.ui.graphics.Color) =
+  this.then(Modifier.background(color, RoundedCornerShape(12.dp)))
 // ---------- Shutdown timer ----------
 
 @OptIn(ExperimentalMaterial3Api::class)

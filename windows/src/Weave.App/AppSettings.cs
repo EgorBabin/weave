@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Weave.Core.Features;
 
 namespace Weave.App;
@@ -12,7 +13,14 @@ public sealed record AppSettings
     public string SaveFolder { get; init; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "Weave");
 
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+    /// <summary>Per-device answer to "let this phone see/control the screen?".</summary>
+    public Dictionary<string, RemoteAccess> RemoteAccess { get; init; } = [];
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() },
+    };
     private static string PathFor(string dir) => System.IO.Path.Combine(dir, "features.json");
 
     public static AppSettings Load(string dir)
