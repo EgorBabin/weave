@@ -1,0 +1,34 @@
+# Android / Gradle
+.gradle/
+android/**/build/
+android/local.properties
+android/.idea/
+android/**/*.iml
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# .NET
+windows/**/bin/
+windows/**/obj/
+windows/**/AppPackages/
+*.user
+.vs/
+*.msix
+*.pfx
+
+# C++
+credential-provider/**/x64/
+credential-provider/**/Debug/
+credential-provider/**/Release/
+*.obj
+*.pdb
+*.ilk
+
+# Misc
+out/
+dist/
+.DS_Store
+Thumbs.db
