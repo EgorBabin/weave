@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
@@ -283,6 +283,10 @@ public partial class MainWindow : Window
         SilentFromPhone.IsChecked = s.Focus.SilentFromPhone;
         SilentToPhone.IsChecked = s.Focus.SilentToPhone;
         SaveFolderText.Text = s.SaveFolder;
+        BotEnabled.IsChecked = s.Telegram.Enabled;
+        BotToken.Password = s.Telegram.Token ?? "";
+        BotUser.Text = s.Telegram.Username ?? "";
+        BotStatus.Text = Loc.Get(s.Telegram.Enabled ? "Bot_Starting" : "Bot_Off");
         _loadingSettings = false;
     }
 
@@ -300,6 +304,36 @@ public partial class MainWindow : Window
                 SilentToPhone = SilentToPhone.IsChecked == true,
             },
         });
+    }
+
+    private void OnSaveBot(object sender, RoutedEventArgs e)
+    {
+        var old = _app.Settings.Telegram;
+        var user = BotUser.Text.Trim().TrimStart('@');
+        var token = BotToken.Password.Trim();
+        // A new username or token means a new owner: forget the bound user id.
+        var keepId = string.Equals(old.Username, user, StringComparison.OrdinalIgnoreCase) && old.Token == token;
+        _app.UpdateSettings(_app.Settings with
+        {
+            Telegram = new TelegramSettings
+            {
+                Enabled = BotEnabled.IsChecked == true, Token = token, Username = user, UserId = keepId ? old.UserId : null,
+            },
+        });
+        BotStatus.Text = Loc.Get(BotEnabled.IsChecked == true ? "Bot_Starting" : "Bot_Off");
+        _app.Bot.Restart();
+    }
+
+    public void OnBotStatus(string status, bool ok)
+    {
+        BotStatus.Text = status switch
+        {
+            "off" => Loc.Get("Bot_Off"),
+            "bad_token" => Loc.Get("Bot_BadToken"),
+            "offline" => Loc.Get("Bot_Offline"),
+            _ => Loc.Format("Bot_Running", status),
+        };
+        BotStatus.Foreground = ok ? (Brush)FindResource("TextFillColorSecondaryBrush") : (Brush)FindResource("SystemFillColorCriticalBrush");
     }
 
     private void OnChangeFolder(object sender, RoutedEventArgs e)

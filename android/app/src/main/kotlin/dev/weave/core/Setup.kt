@@ -23,6 +23,9 @@ enum class SetupItem {
   /** Needed by Focus to read and switch Do Not Disturb. */
   DndAccess,
 
+  /** Bluetooth fallback when the PC can't be reached over the network (Android 12+ runtime permission). */
+  Bluetooth,
+
   /** Detected at runtime by [FreezeWatch]: the firmware keeps freezing us despite the items above. */
   Freezing,
 }
@@ -43,6 +46,7 @@ object Setup {
       if (!context.getSystemService(android.app.NotificationManager::class.java).isNotificationPolicyAccessGranted) {
         add(SetupItem.DndAccess)
       }
+      if (dev.weave.net.BtLink.adapter(context) != null && !dev.weave.net.BtLink.hasPermission(context)) add(SetupItem.Bluetooth)
       if (frozenRecently) add(SetupItem.Freezing)
     }
     return SetupState(missing)

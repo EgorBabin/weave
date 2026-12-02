@@ -70,6 +70,13 @@ class MainActivity : ComponentActivity() {
           vm.refreshSetup()
         }
         val localNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        val bluetooth = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+          if (!granted && Build.VERSION.SDK_INT >= 31 && !shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT)) {
+            Setup.openAppDetails(this@MainActivity)
+          }
+          vm.refreshSetup()
+          vm.reconnect()
+        }
 
         LaunchedEffect(Unit) {
           // Android 17 (API 37) gates LAN sockets and mDNS behind a runtime permission.
@@ -114,6 +121,7 @@ class MainActivity : ComponentActivity() {
                 SetupItem.Battery -> Setup.openBatterySettings(this@MainActivity)
                 SetupItem.Background -> Setup.openAppDetails(this@MainActivity)
                 SetupItem.DndAccess -> Setup.openDndAccess(this@MainActivity)
+                SetupItem.Bluetooth -> if (Build.VERSION.SDK_INT >= 31) bluetooth.launch(Manifest.permission.BLUETOOTH_CONNECT)
                 SetupItem.Freezing -> Setup.openAntiFreeze(this@MainActivity)
               }
             },

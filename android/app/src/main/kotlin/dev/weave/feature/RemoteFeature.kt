@@ -42,7 +42,10 @@ class RemoteFeature(private val connections: ConnectionManager) {
   suspend fun start(conn: PcConnection, target: String, maxWidth: Int): RemoteStartedBody {
     stop()
     _frame.value = null
-    val started = connections.request(conn, PhoneTypes.REMOTE_START, RemoteStartBody(target, maxWidth, 60), timeoutMs = 90_000)
+    // Bluetooth carries ~200 KB/s: smaller, softer frames keep the picture moving.
+    val bt = (conn.state.value as? dev.weave.net.ConnState.Connected)?.transport == "bluetooth"
+    val request = if (bt) RemoteStartBody(target, minOf(maxWidth, 900), 40) else RemoteStartBody(target, maxWidth, 60)
+    val started = connections.request(conn, PhoneTypes.REMOTE_START, request, timeoutMs = 90_000)
       .bodyAs<RemoteStartedBody>()
     _session.value = Session(conn, started)
     return started

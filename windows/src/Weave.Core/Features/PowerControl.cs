@@ -90,6 +90,13 @@ public sealed class PowerControl : IDisposable
 
     public PowerTimer? Timer { get; private set; }
 
+    /// <summary>Runs a power action now (used by the Telegram bot and the PC UI).</summary>
+    public void RunNow(string action)
+    {
+        if (!Actions.Contains(action)) throw new ArgumentException($"Unknown power action '{action}'");
+        _ = Task.Delay(500).ContinueWith(_ => _platform.Run(action));
+    }
+
     /// <summary>Raised on any timer change (set, cancel, fired).</summary>
     public event Action<PowerTimer?>? TimerChanged;
 

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BatteryAlert
 import androidx.compose.material.icons.outlined.Bedtime
+import androidx.compose.material.icons.outlined.Bluetooth
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -201,7 +202,7 @@ private fun stateColor(state: ConnState): Color = when (state) {
 
 @Composable
 internal fun stateText(state: ConnState): String = when (state) {
-  is ConnState.Connected -> stringResource(R.string.state_connected_short)
+  is ConnState.Connected -> stringResource(if (state.transport == "bluetooth") R.string.state_connected_bt else R.string.state_connected_short)
   ConnState.Connecting -> stringResource(R.string.state_connecting)
   ConnState.NeedsRepair -> stringResource(R.string.state_needs_repair)
   ConnState.Idle -> stringResource(R.string.state_idle)
@@ -241,6 +242,7 @@ private fun SetupRow(item: SetupItem, onFix: (SetupItem) -> Unit) {
     SetupItem.Battery -> Triple(Icons.Outlined.BatteryAlert, R.string.setup_battery, R.string.setup_battery_desc)
     SetupItem.Background -> Triple(Icons.Outlined.Sync, R.string.setup_background, R.string.setup_background_desc)
     SetupItem.DndAccess -> Triple(Icons.Outlined.Bedtime, R.string.setup_dnd, R.string.setup_dnd_desc)
+    SetupItem.Bluetooth -> Triple(Icons.Outlined.Bluetooth, R.string.setup_bt, R.string.setup_bt_desc)
     SetupItem.Freezing -> Triple(Icons.Outlined.AcUnit, R.string.setup_freezing, R.string.setup_freezing_desc)
   }
   val fg = MaterialTheme.colorScheme.onErrorContainer
@@ -256,7 +258,7 @@ private fun SetupRow(item: SetupItem, onFix: (SetupItem) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
 
       TextButton(onClick = { onFix(item) }) {
-        Text(stringResource(if (item == SetupItem.Notifications) R.string.allow else R.string.open), color = fg)
+        Text(stringResource(if (item == SetupItem.Notifications || item == SetupItem.Bluetooth) R.string.allow else R.string.open), color = fg)
       }
     }
   }

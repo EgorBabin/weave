@@ -20,6 +20,8 @@ data class PairedPc(
   val port: Int,
   /** User-entered address (for example a Tailscale IP); tried first when set. */
   val manualHost: String? = null,
+  /** Bluetooth address of this PC once a Bluetooth link has been authenticated (fallback transport). */
+  val btAddress: String? = null,
   val pairedAt: Long = System.currentTimeMillis(),
 )
 

@@ -35,6 +35,7 @@ public sealed class WeaveHost : IAsyncDisposable
     private readonly X509Certificate2 _certificate;
     private WebApplication? _web;
     private MdnsAdvertiser? _mdns;
+    private BluetoothServer? _bluetooth;
     private PairingSession? _pairing;
     private int _badProofs;
 
@@ -54,6 +55,7 @@ public sealed class WeaveHost : IAsyncDisposable
     public string AppVersion { get; }
     public HostSettings Settings { get; }
     public string Fingerprint { get; }
+    internal X509Certificate2 Certificate => _certificate;
     public PairedDeviceStore Devices { get; }
     public IReadOnlyCollection<PeerSession> Sessions => _sessions.Values.ToList();
     public PairingSession? ActivePairing => _pairing is { IsActive: true } p ? p : null;
@@ -138,7 +140,13 @@ public sealed class WeaveHost : IAsyncDisposable
             },
             NetworkInfo.GetReachableAddresses);
         _mdns.Start();
+
+        _bluetooth = new BluetoothServer(_certificate, RunChannelAsync);
+        _bluetooth.Start();
     }
+
+    /// <summary>True when the Bluetooth fallback channel is listening.</summary>
+    public bool BluetoothAvailable => _bluetooth?.IsRunning == true;
 
     public PairingUri StartPairing()
     {
@@ -168,8 +176,16 @@ public sealed class WeaveHost : IAsyncDisposable
             await conn.CloseAsync(CloseCodes.NotPaired, "client certificate required");
             return;
         }
+        await RunChannelAsync(conn, Security.Fingerprint.Of(cert), ct);
+    }
 
-        var peerFp = Security.Fingerprint.Of(cert);
+    /// <summary>
+    /// Runs one authenticated channel (any transport): pairing if the fingerprint is unknown, then hello and
+    /// the session loop. <paramref name="peerFp"/> must come from the transport's authentication, never from a message.
+    /// </summary>
+    internal async Task RunChannelAsync(IPeerChannel conn, string peerFp, CancellationToken ct)
+    {
+        var remote = conn.Remote;
         PeerSession? session = null;
         try
         {
@@ -205,7 +221,7 @@ public sealed class WeaveHost : IAsyncDisposable
                 _ = old.Connection.CloseAsync(CloseCodes.Replaced, "replaced");
             _sessions[device.DeviceId] = session;
             Devices.Touch(device.DeviceId, DateTimeOffset.UtcNow);
-            Log.Info($"Session started: {device.Name} ({remote})");
+            Log.Info($"Session started: {device.Name} ({conn.Transport} {remote})");
             SessionsChanged?.Invoke();
             try { SessionStarted?.Invoke(session); }
             catch (Exception e) { Log.Error("SessionStarted handler failed", e); }
@@ -237,7 +253,7 @@ public sealed class WeaveHost : IAsyncDisposable
         }
     }
 
-    private async Task<PairedDevice?> TryPairAsync(PeerConnection conn, string peerFp, CancellationToken ct)
+    private async Task<PairedDevice?> TryPairAsync(IPeerChannel conn, string peerFp, CancellationToken ct)
     {
         var env = await conn.ReceiveAsync(ct);
         if (env?.Type != MessageTypes.PairRequest)
@@ -308,6 +324,7 @@ public sealed class WeaveHost : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         _mdns?.Dispose();
+        _bluetooth?.Dispose();
         await Task.WhenAll(_sessions.Values.Select(s => s.Connection.CloseAsync(1001, "host shutting down")));
         if (_web is not null)
         {

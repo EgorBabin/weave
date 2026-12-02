@@ -121,4 +121,7 @@
     <string name="remote_send">Отправить</string>
     <string name="remote_send_enter">Отправить + Enter</string>
     <string name="close">Закрыть</string>
+    <string name="state_connected_bt">Подключено по Bluetooth</string>
+    <string name="setup_bt">Резервный канал Bluetooth</string>
+    <string name="setup_bt_desc">Держит связь, когда по сети до ПК не достучаться (другой Wi-Fi или VPN, блокирующий локальную сеть). Один раз свяжите телефон с ПК в настройках Bluetooth Windows.</string>
 </resources>

@@ -46,8 +46,10 @@ public static class Desktop
                 GetWindowRect(hwnd, out r);
             return Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
         }
-        var id = target.StartsWith("monitor:", StringComparison.Ordinal) ? target[8..] : target;
         var monitors = Screens.List();
+        if (target == "all") // the whole virtual desktop
+            return monitors.Aggregate(Rectangle.Empty, (acc, m) => acc.IsEmpty ? m.Bounds : Rectangle.Union(acc, m.Bounds));
+        var id = target.StartsWith("monitor:", StringComparison.Ordinal) ? target[8..] : target;
         return monitors.FirstOrDefault(m => m.Info.Id == id).Bounds is { IsEmpty: false } b ? b : monitors.FirstOrDefault().Bounds;
     }
 

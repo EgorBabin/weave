@@ -55,7 +55,7 @@ class WeaveApp : Application() {
     store = PairedPcStore(this)
     discovery = Discovery(this)
     connections = ConnectionManager(this, identity, store, discovery, version)
-    pairer = Pairer(identity, store, version)
+    pairer = Pairer(this, identity, store, version)
     freezeWatch = FreezeWatch(this) { isVisible }
     clipboard = ClipboardFeature(this, connections)
     focus = FocusFeature(this, connections)

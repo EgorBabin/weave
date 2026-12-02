@@ -35,7 +35,7 @@ typealias MessageHandler = suspend (PcConnection, Envelope) -> Unit
  * and routes incoming messages to feature handlers.
  */
 class ConnectionManager(
-  context: Context,
+  private val context: Context,
   private val identity: Identity,
   private val store: PairedPcStore,
   private val discovery: Discovery,
@@ -150,7 +150,7 @@ class ConnectionManager(
       val existing = connections[pc.id]
       if (existing == null) {
         val conn = PcConnection(
-          pc, identity, store, discovery, appVersion, { capabilities.toList() }, ::dispatch,
+          context, pc, identity, store, discovery, appVersion, { capabilities.toList() }, ::dispatch,
           onBinary = { c, data -> if (data.isNotEmpty()) binaryHandlers[data[0]]?.invoke(c, data) },
           onSession = { c -> sessionListeners.forEach { l -> runCatching { l(c) } } },
           onUnpaired = { id -> Log.i(TAG, "PC $id unpaired us"); store.remove(id) },

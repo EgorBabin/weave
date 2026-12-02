@@ -123,4 +123,7 @@
     <string name="remote_send">Send</string>
     <string name="remote_send_enter">Send + Enter</string>
     <string name="close">Close</string>
+    <string name="state_connected_bt">Connected via Bluetooth</string>
+    <string name="setup_bt">Bluetooth backup channel</string>
+    <string name="setup_bt_desc">Keeps Weave connected when the network can’t reach the PC (another Wi-Fi, or a VPN that blocks local traffic). Pair the phone with the PC once in Windows Bluetooth settings.</string>
 </resources>

@@ -22,8 +22,9 @@ Clipboard, files, Focus, PC screen on the phone, power control — over your loc
 | **Power** | Lock, sleep, restart, shut down, shutdown/sleep **timer** with a warning and cancel on the PC | — |
 | **Find my phone** | — | Rings at full volume, even on silent |
 | **Battery** | — | Phone battery in the tray and the PC window, low-battery alert |
+| **From anywhere** | Telegram bot on the PC: lock, sleep, shut down, timer, screenshot of the screen or one window, find the phone, status — from any network, only for you | — |
 
-Everything travels directly between your devices over Wi-Fi/LAN, end-to-end encrypted (mutual TLS with certificates pinned when you pair).
+Everything travels directly between your devices: over Wi-Fi/LAN when possible, and over **Bluetooth** when the network can't reach the PC (another Wi-Fi, or a phone VPN with "Block connections without VPN"). Both are end-to-end authenticated with the keys exchanged at pairing.
 
 ## Install
 
@@ -52,12 +53,20 @@ That's it. Next time, the phone finds the PC by itself.
 
 Weave detects this at runtime and tells you. If you want to check by hand: *Settings → Apps → Weave → Battery → **Unrestricted*** (HiOS: *Allow background activity*), and keep notifications on. See [dontkillmyapp.com](https://dontkillmyapp.com) for your brand.
 
+### Bluetooth backup channel (optional, recommended)
+
+Pair the phone with the PC once in **Windows Settings → Bluetooth & devices → Add device**, like headphones, and allow the **Bluetooth** item on Weave's setup card. When the network can't reach the PC, Weave switches to Bluetooth and returns to Wi-Fi as soon as it can (it checks every minute). Over Bluetooth everything works, but files and the PC screen are slower (~200 KB/s, 2–4 fps). If the phone can't reach the PC over the network when you pair, scanning the QR code pairs over Bluetooth too.
+
+### Telegram bot (optional)
+
+For when you're away from home: in the PC app open **Advanced → Telegram bot**, create a bot with [@BotFather](https://t.me/BotFather), paste its token and your Telegram username, then send `/start` to your bot. It obeys only you (your account id is bound on first contact). The token is stored encrypted with Windows DPAPI. Clipboard, files and Focus stay local-only on purpose.
+
 ## Network: IP addresses change, and that's fine
 
 The PC announces itself on the local network with **mDNS** (`_weave._tcp`) under a stable ID. The phone looks for that ID, not for an IP address. Router reboots, new DHCP leases and different Wi-Fi networks all just work. The addresses in the QR code are only a first hint.
 
 * **Away from home:** install [Tailscale](https://tailscale.com) on both, then on the phone tap the PC → *Address* and enter the PC's Tailscale IP.
-* **VPN apps** (on the phone or PC) must let local network traffic bypass the tunnel (most do by default). Android runs only one VPN at a time, so Tailscale and another VPN can't be on together.
+* **VPN apps** (on the phone or PC) must let local network traffic bypass the tunnel (most do by default). With Android's *Block connections without VPN* on, no app can reach the LAN; Weave then uses Bluetooth. Android runs only one VPN at a time, so Tailscale and another VPN can't be on together.
 * Guest Wi-Fi networks with "client isolation" block device-to-device traffic. Use your normal network.
 
 ## Privacy and security

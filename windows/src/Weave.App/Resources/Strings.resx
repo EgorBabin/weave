@@ -98,4 +98,15 @@
   <data name="Set_RemoteHint" xml:space="preserve"><value>Phones ask once; your answer is remembered.</value></data>
   <data name="Set_RemoteReset" xml:space="preserve"><value>Ask again</value></data>
   <data name="Set_RemoteResetDone" xml:space="preserve"><value>Phones will ask again before showing the screen</value></data>
+  <data name="Bot_Title" xml:space="preserve"><value>Telegram bot (control from anywhere)</value></data>
+  <data name="Bot_Help" xml:space="preserve"><value>Lock, sleep, shut down, timer, screenshots of the screen or a single window, find the phone — from any network. Create a bot with @BotFather, paste its token, enter your Telegram username, then send /start to your bot. Only you will be obeyed.</value></data>
+  <data name="Bot_Enable" xml:space="preserve"><value>Enable the bot</value></data>
+  <data name="Bot_Token" xml:space="preserve"><value>Bot token (stored encrypted)</value></data>
+  <data name="Bot_User" xml:space="preserve"><value>Your Telegram username</value></data>
+  <data name="Bot_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Bot_Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Bot_Starting" xml:space="preserve"><value>Connecting to Telegram…</value></data>
+  <data name="Bot_BadToken" xml:space="preserve"><value>Telegram rejected the token</value></data>
+  <data name="Bot_Offline" xml:space="preserve"><value>No connection to Telegram, retrying</value></data>
+  <data name="Bot_Running" xml:space="preserve"><value>{0} is running</value></data>
 </root>

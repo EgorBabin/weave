@@ -47,6 +47,7 @@ public partial class App : Application
     public PowerControl Power { get; private set; } = null!;
     public PhoneFeature PhoneInfo { get; private set; } = null!;
     public RemoteScreen Remote { get; private set; } = null!;
+    public TelegramBot Bot { get; private set; } = null!;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
@@ -96,6 +97,7 @@ public partial class App : Application
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
+        Bot.Restart();
         ShellIntegration.Register(Loc.Get("Shell_SendToPhone"));
         ShellIntegration.Listen(files => Dispatcher.BeginInvoke(() => SendFiles(files)), _appCts.Token);
 
@@ -137,6 +139,11 @@ public partial class App : Application
         });
 
         Power = new PowerControl(Host, new WindowsPowerPlatform());
+
+        Bot = new TelegramBot(new System.Net.Http.HttpClient(), new AppTelegramActions(this),
+            () => Settings.Telegram,
+            t => UpdateSettings(Settings with { Telegram = t })); // synchronous: the binding must stick before the next update
+        Bot.StatusChanged += (status, ok) => Dispatcher.BeginInvoke(() => _window?.OnBotStatus(status, ok));
         Power.TimerChanged += t => Dispatcher.BeginInvoke(() => OnTimerChanged(t));
         Power.TimerWarning += t => Dispatcher.BeginInvoke(() =>
             Notify(Loc.Format(t.Action == "sleep" ? "Timer_WarnSleep" : "Timer_WarnShutdown", t.At.ToLocalTime())));

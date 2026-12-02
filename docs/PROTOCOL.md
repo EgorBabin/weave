@@ -187,6 +187,20 @@ Lets a phone watch, and optionally control, one PC monitor or one window.
 * `remote.input` `{ "streamId", "kind": "tap" | "rightTap" | "scroll" | "text" | "key", "x": 0..1, "y": 0..1, "dy": <wheel notches>, "text": "…", "key": "enter" | "backspace" | "escape" | "tab" }`. Coordinates are normalised to the streamed image. The host ignores input unless the PC user allowed control for this device.
 * `remote.stop` `{ "streamId" }` from either side. The host also stops when the session ends.
 * While a stream is active the host shows that the screen is being watched (tray icon and notification).
+## 13. Bluetooth transport (fallback)
+
+Used when the client can't reach the host over IP (another network, or Android's "Block connections without VPN", which drops all non-VPN IP traffic). The protocol above is unchanged; only the carrier differs.
+
+* **Carrier:** Bluetooth Classic RFCOMM, service UUID `6a1e7c2e-5f0b-4c4e-9f3a-77eaafe5a1b0` (advertised via SDP by the host). The devices must be bonded (paired in the OS), so the link is encrypted by Bluetooth.
+* **Framing:** `[kind: 1 byte][length: uint32 BE][payload]`. Kinds: `1` JSON text (one envelope), `2` binary (same layouts as §6/§12), `3` close (payload: uint16 close code), `4` ping, `5` pong. Maximum frame size: 16 MiB.
+* **Liveness:** both sides send a ping when idle for 5 s and drop the link after 15 s without receiving anything.
+* **Authentication:** instead of TLS, before any envelope:
+  1. client → host `{ "type": "bt.hello", "cert": "<base64 DER>", "nonce": "<base64, 32 bytes>" }`
+  2. host → client `{ "type": "bt.hello", "cert", "nonce", "sig": ECDSA-SHA256-DER over UTF8("weave-bt-v1|host|") ‖ clientNonce }`
+  3. client → host `{ "type": "bt.proof", "sig": ECDSA-SHA256-DER over UTF8("weave-bt-v1|client|") ‖ hostNonce }`
+
+  Each side checks the signature with the key in the other's certificate, then treats that certificate's fingerprint exactly like the TLS peer certificate: pinned-fingerprint check, or pairing (§4) if the host doesn't know it yet. A client must reject a host whose fingerprint isn't the pinned one (or the QR one while pairing).
+* **Transport choice (client):** try every LAN address first, then Bluetooth. While on Bluetooth, probe the LAN every 60 s and switch back as soon as it answers. The host keeps one session per device (§5), so the newer link replaces the older one.
 ## Appendix A: capability namespaces
 
 | Namespace | Module | Status |

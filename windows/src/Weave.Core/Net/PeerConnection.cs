@@ -11,17 +11,47 @@ public readonly record struct PeerMessage(Envelope? Envelope, ReadOnlyMemory<byt
     public bool IsBinary => Envelope is null;
 }
 
-/// <summary>Framing on top of a WebSocket: serialized sends, assembled messages.</summary>
-public sealed class PeerConnection(WebSocket socket, string remote)
+/// <summary>
+/// A transport to one peer: WebSocket over TLS on the LAN (<see cref="PeerConnection"/>) or Bluetooth RFCOMM
+/// (<see cref="BluetoothChannel"/>). Sessions, pairing and features only ever see this interface.
+/// I/O failures surface as <see cref="WebSocketException"/> on every transport, so callers handle one type.
+/// </summary>
+public interface IPeerChannel
 {
+    string Remote { get; }
+    /// <summary>"lan" or "bluetooth".</summary>
+    string Transport { get; }
+    Task SendRawAsync(string json, CancellationToken ct = default);
+    Task SendBinaryAsync(ReadOnlyMemory<byte> data, CancellationToken ct = default);
+    /// <summary>Next message, or null when the channel closed.</summary>
+    Task<PeerMessage?> ReceiveMessageAsync(CancellationToken ct);
+    Task CloseAsync(int code, string reason);
+}
+
+public static class PeerChannelExtensions
+{
+    public static Task SendAsync<T>(this IPeerChannel c, string type, T body, string? replyTo = null, CancellationToken ct = default) =>
+        c.SendRawAsync(ProtocolJson.Serialize(type, body, replyTo), ct);
+
+    /// <summary>Next JSON message (skipping binary frames), or null when the channel closed.</summary>
+    public static async Task<Envelope?> ReceiveAsync(this IPeerChannel c, CancellationToken ct)
+    {
+        while (await c.ReceiveMessageAsync(ct) is { } m)
+            if (m.Envelope is not null) return m.Envelope;
+        return null;
+    }
+}
+
+/// <summary>Framing on top of a WebSocket: serialized sends, assembled messages.</summary>
+public sealed class PeerConnection(WebSocket socket, string remote) : IPeerChannel
+{
+    public string Transport => "lan";
     private const int MaxMessage = 16 * 1024 * 1024;
     private readonly SemaphoreSlim _sendLock = new(1, 1);
 
     public string Remote { get; } = remote;
     public WebSocketState State => socket.State;
 
-    public Task SendAsync<T>(string type, T body, string? replyTo = null, CancellationToken ct = default) =>
-        SendRawAsync(ProtocolJson.Serialize(type, body, replyTo), ct);
 
     public Task SendRawAsync(string json, CancellationToken ct = default) =>
         SendFrameAsync(Encoding.UTF8.GetBytes(json), WebSocketMessageType.Text, ct);
@@ -67,13 +97,6 @@ public sealed class PeerConnection(WebSocket socket, string remote)
         }
     }
 
-    /// <summary>Returns the next JSON message (skipping binary frames), or null when the socket closed.</summary>
-    public async Task<Envelope?> ReceiveAsync(CancellationToken ct)
-    {
-        while (await ReceiveMessageAsync(ct) is { } m)
-            if (m.Envelope is not null) return m.Envelope;
-        return null;
-    }
 
     public async Task CloseAsync(int code, string reason)
     {

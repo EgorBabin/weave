@@ -98,4 +98,15 @@
   <data name="Set_RemoteHint" xml:space="preserve"><value>Телефон спрашивает один раз, ответ запоминается.</value></data>
   <data name="Set_RemoteReset" xml:space="preserve"><value>Спрашивать снова</value></data>
   <data name="Set_RemoteResetDone" xml:space="preserve"><value>Телефоны снова будут спрашивать перед показом экрана</value></data>
+  <data name="Bot_Title" xml:space="preserve"><value>Telegram-бот (управление откуда угодно)</value></data>
+  <data name="Bot_Help" xml:space="preserve"><value>Блокировка, сон, выключение, таймер, снимки экрана или отдельного окна, поиск телефона — из любой сети. Создайте бота у @BotFather, вставьте его токен, укажите свой ник в Telegram и напишите боту /start. Слушаться он будет только вас.</value></data>
+  <data name="Bot_Enable" xml:space="preserve"><value>Включить бота</value></data>
+  <data name="Bot_Token" xml:space="preserve"><value>Токен бота (хранится зашифрованным)</value></data>
+  <data name="Bot_User" xml:space="preserve"><value>Ваш ник в Telegram</value></data>
+  <data name="Bot_Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Bot_Off" xml:space="preserve"><value>Выключен</value></data>
+  <data name="Bot_Starting" xml:space="preserve"><value>Подключение к Telegram…</value></data>
+  <data name="Bot_BadToken" xml:space="preserve"><value>Telegram не принял токен</value></data>
+  <data name="Bot_Offline" xml:space="preserve"><value>Нет связи с Telegram, повторяю</value></data>
+  <data name="Bot_Running" xml:space="preserve"><value>{0} работает</value></data>
 </root>

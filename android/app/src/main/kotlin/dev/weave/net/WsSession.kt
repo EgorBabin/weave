@@ -15,7 +15,8 @@ import okio.ByteString
 import okio.ByteString.Companion.toByteString
 
 /** OkHttp WebSocket callbacks as a coroutine-friendly channel of events. */
-class WsSession private constructor() {
+class WsSession private constructor() : Link {
+  override val transport = "lan"
   sealed interface Event {
     data class Message(val envelope: Envelope) : Event
     class Binary(val data: ByteArray) : Event
@@ -23,36 +24,21 @@ class WsSession private constructor() {
     data class Failed(val error: Throwable) : Event
   }
 
-  val events = Channel<Event>(Channel.UNLIMITED)
+  override val events = Channel<Event>(Channel.UNLIMITED)
   private lateinit var socket: WebSocket
 
-  fun sendRaw(text: String): Boolean = socket.send(text)
+  override fun sendRaw(text: String): Boolean = socket.send(text)
 
-  fun sendBinary(data: ByteArray): Boolean = socket.send(data.toByteString())
+  override fun sendBinary(data: ByteArray): Boolean = socket.send(data.toByteString())
 
   /** Bytes queued in OkHttp but not yet written; OkHttp fails the socket above 16 MiB. */
-  fun queueSize(): Long = socket.queueSize()
+  override fun queueSize(): Long = socket.queueSize()
 
-  inline fun <reified T> send(type: String, body: T, replyTo: String? = null): String {
-    val id = ProtocolJson.newId()
-    if (!sendRaw(ProtocolJson.encode(type, body, replyTo, id))) throw java.io.IOException("Socket closed")
-    return id
-  }
-
-  fun close(code: Int = 1000, reason: String = "") {
+  override fun close(code: Int, reason: String) {
     socket.close(code, reason)
   }
 
-  fun cancel() = socket.cancel()
-
-  /** Waits for the next message, failing on close/error/timeout. */
-  suspend fun receive(timeoutMs: Long): Envelope =
-    when (val e = withTimeout(timeoutMs) { events.receive() }) {
-      is Event.Message -> e.envelope
-      is Event.Binary -> receive(timeoutMs)
-      is Event.Closed -> throw ClosedByPeer(e.code, e.reason)
-      is Event.Failed -> throw e.error
-    }
+  override fun cancel() = socket.cancel()
 
   class ClosedByPeer(val code: Int, val reason: String) : Exception("Closed by peer: $code $reason")
 
