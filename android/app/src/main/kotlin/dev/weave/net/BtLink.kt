@@ -35,7 +35,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -148,11 +148,19 @@ class BtLink private constructor(private val socket: BluetoothSocket, val hostFi
     @SuppressLint("MissingPermission")
     fun candidates(context: Context, preferred: String?): List<BluetoothDevice> {
       val a = adapter(context) ?: return emptyList()
-      if (!a.isEnabled || !hasPermission(context)) return emptyList()
-      val bonded = runCatching { a.bondedDevices.toList() }.getOrDefault(emptyList())
-      val pcs = bonded.filter { it.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.COMPUTER }
-      val ordered = (bonded.filter { it.address == preferred } + pcs).distinctBy { it.address }
-      return ordered.ifEmpty { if (preferred == null) emptyList() else bonded.filter { it.address == preferred } }
+      if (!hasPermission(context)) return emptyList()
+      return try {
+        if (!a.isEnabled) return emptyList()
+        a.bondedDevices.sortedBy {
+          when {
+            it.address == preferred -> 0
+            it.bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.COMPUTER -> 1
+            else -> 2
+          }
+        }
+      } catch (_: SecurityException) {
+        emptyList()
+      }
     }
 
     /**
@@ -163,23 +171,22 @@ class BtLink private constructor(private val socket: BluetoothSocket, val hostFi
     suspend fun connect(device: BluetoothDevice, identity: Identity, expectedHostFp: String, timeoutMs: Long = 15_000): BtLink {
       val socket = device.createRfcommSocketToServiceRecord(SERVICE_UUID)
       try {
-        withTimeout(timeoutMs) {
-          suspendCancellableCoroutine { cont ->
+        withTimeoutOrNull(timeoutMs) {
+          suspendCancellableCoroutine<Unit> { cont ->
             thread(isDaemon = true, name = "Weave BT connect") {
-              try { socket.connect(); cont.resume(Unit) } catch (e: IOException) { cont.resumeWithException(e) }
+              try { socket.connect(); cont.resume(Unit) } catch (e: Exception) { cont.resumeWithException(e) }
             }
             cont.invokeOnCancellation { runCatching { socket.close() } }
           }
-        }
-        val hostFp = withTimeout(timeoutMs) {
-          suspendCancellableCoroutine { cont ->
+        } ?: throw IOException("Bluetooth connection timed out")
+        val hostFp = withTimeoutOrNull(timeoutMs) {
+          suspendCancellableCoroutine<String> { cont ->
             thread(isDaemon = true, name = "Weave BT auth") {
-              try { cont.resume(authenticate(socket.inputStream, socket.outputStream, identity)) } catch (e: Exception) { cont.resumeWithException(e) }
+              try { cont.resume(authenticate(socket.inputStream, socket.outputStream, identity, expectedHostFp)) } catch (e: Exception) { cont.resumeWithException(e) }
             }
             cont.invokeOnCancellation { runCatching { socket.close() } }
           }
-        }
-        if (hostFp != expectedHostFp) throw IOException("Bluetooth device ${device.address} is not the paired PC")
+        } ?: throw IOException("Bluetooth authentication timed out")
         Log.i(TAG, "Bluetooth link to ${device.address} authenticated")
         return BtLink(socket, hostFp).also { it.start() }
       } catch (e: Throwable) {
@@ -189,7 +196,7 @@ class BtLink private constructor(private val socket: BluetoothSocket, val hostFi
     }
 
     /** Client side of the mutual signature handshake; returns the host certificate fingerprint. */
-    private fun authenticate(inp: InputStream, out: OutputStream, identity: Identity): String {
+    private fun authenticate(inp: InputStream, out: OutputStream, identity: Identity, expectedHostFp: String): String {
       val din = DataInputStream(inp)
       val dout = DataOutputStream(out)
       val nonce = ByteArray(32).also { SecureRandom().nextBytes(it) }
@@ -197,6 +204,8 @@ class BtLink private constructor(private val socket: BluetoothSocket, val hostFi
       val reply = readJson(din)
       val hostCert = CertificateFactory.getInstance("X.509")
         .generateCertificate(unb64(reply.str("cert")).inputStream()) as X509Certificate
+      val hostFp = Fingerprint.of(hostCert.encoded)
+      if (hostFp != expectedHostFp) throw IOException("Unexpected PC certificate")
       val verifier = Signature.getInstance("SHA256withECDSA").apply {
         initVerify(hostCert.publicKey)
         update("weave-bt-v1|host|".toByteArray() + nonce)
@@ -207,7 +216,7 @@ class BtLink private constructor(private val socket: BluetoothSocket, val hostFi
         update("weave-bt-v1|client|".toByteArray() + unb64(reply.str("nonce")))
       }
       writeJson(dout, mapOf("type" to "bt.proof", "sig" to b64(signer.sign())))
-      return Fingerprint.of(hostCert.encoded)
+      return hostFp
     }
 
     private fun writeJson(out: DataOutputStream, map: Map<String, String>) =

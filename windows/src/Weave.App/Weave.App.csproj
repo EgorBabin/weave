@@ -11,7 +11,7 @@
     <RootNamespace>Weave.App</RootNamespace>
     <ApplicationIcon>Assets\weave.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <!-- Portable build: dotnet publish -c Release -r win-x64 → one self-contained Weave.exe -->
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <PublishSingleFile>true</PublishSingleFile>

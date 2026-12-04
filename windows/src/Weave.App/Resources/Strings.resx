@@ -26,7 +26,7 @@
   <data name="Pair_Expired" xml:space="preserve"><value>The code has expired</value></data>
   <data name="Pair_NewCode" xml:space="preserve"><value>New code</value></data>
   <data name="Pair_Cancel" xml:space="preserve"><value>Cancel</value></data>
-  <data name="Pair_NoNetwork" xml:space="preserve"><value>No local network found. Connect to Wi-Fi or Ethernet.</value></data>
+  <data name="Pair_NoNetwork" xml:space="preserve"><value>No local network found. Connect to Wi-Fi or Ethernet, or pair the devices in Bluetooth settings.</value></data>
   <data name="Pair_Success" xml:space="preserve"><value>Paired with {0}</value></data>
   <data name="Footer_Info" xml:space="preserve"><value>Weave {0} · port {1} · fingerprint {2}</value></data>
   <data name="Error_Start" xml:space="preserve"><value>Weave could not start its server on port {0}: {1}</value></data>
@@ -109,4 +109,6 @@
   <data name="Bot_BadToken" xml:space="preserve"><value>Telegram rejected the token</value></data>
   <data name="Bot_Offline" xml:space="preserve"><value>No connection to Telegram, retrying</value></data>
   <data name="Bot_Running" xml:space="preserve"><value>{0} is running</value></data>
+  <data name="Main_Home" xml:space="preserve"><value>Overview</value></data>
+  <data name="Bot_Missing" xml:space="preserve"><value>Enter your bot token and Telegram username.</value></data>
 </root>

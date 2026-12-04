@@ -33,7 +33,7 @@ public sealed record PairingUri(
             int.Parse(Req("v")),
             Req("id"),
             Req("n"),
-            Req("h").Split(',', StringSplitOptions.RemoveEmptyEntries),
+            (q.TryGetValue("h", out var hosts) ? hosts : throw new FormatException("Missing 'h'")).Split(',', StringSplitOptions.RemoveEmptyEntries),
             int.Parse(Req("p")),
             Req("fp").ToLowerInvariant(),
             Req("s").ToLowerInvariant());

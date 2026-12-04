@@ -30,6 +30,7 @@ public class TelegramBotTests
     {
         private int _served;
         public List<(string Method, string Body)> Calls { get; } = [];
+        public TaskCompletionSource BatchProcessed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
@@ -47,25 +48,26 @@ public class TelegramBotTests
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
         }
 
-        private static async Task<JsonNode> Idle(CancellationToken ct)
+        private async Task<JsonNode> Idle(CancellationToken ct)
         {
+            BatchProcessed.TrySetResult();
             await Task.Delay(Timeout.Infinite, ct);
             return new JsonArray();
         }
     }
 
-    private static JsonObject Msg(long updateId, long userId, string username, string text) => new()
+    private static JsonObject Msg(long updateId, long userId, string username, string text, string chatType = "private") => new()
     {
         ["update_id"] = updateId,
         ["message"] = new JsonObject
         {
             ["from"] = new JsonObject { ["id"] = userId, ["username"] = username },
-            ["chat"] = new JsonObject { ["id"] = userId },
+            ["chat"] = new JsonObject { ["id"] = userId, ["type"] = chatType },
             ["text"] = text,
         },
     };
 
-    private static JsonObject Callback(long updateId, long userId, string data) => new()
+    private static JsonObject Callback(long updateId, long userId, string data, string chatType = "private") => new()
     {
         ["update_id"] = updateId,
         ["callback_query"] = new JsonObject
@@ -73,7 +75,7 @@ public class TelegramBotTests
             ["id"] = "cb" + updateId,
             ["from"] = new JsonObject { ["id"] = userId, ["username"] = "owner" },
             ["data"] = data,
-            ["message"] = new JsonObject { ["message_id"] = 7, ["chat"] = new JsonObject { ["id"] = userId } },
+            ["message"] = new JsonObject { ["message_id"] = 7, ["chat"] = new JsonObject { ["id"] = userId, ["type"] = chatType } },
         },
     };
 
@@ -81,20 +83,22 @@ public class TelegramBotTests
     public async Task ObeysOnlyTheOwner_BindsTheirId_AndRunsCommands()
     {
         var api = new FakeTelegram(new JsonArray(
+            Msg(0, 555, "owner", TelegramBot.Btn.Screen, "supergroup"),
             Msg(1, 666, "stranger", TelegramBot.Btn.Lock),   // ignored
             Msg(2, 100, "Owner", "/start"),                  // binds id 100 (username match is case-insensitive)
             Msg(3, 100, "owner", TelegramBot.Btn.Lock),
             Callback(4, 100, "pw:sleep"),
             Callback(5, 100, "tm:shutdown:30"),
-            Msg(6, 555, "owner", TelegramBot.Btn.Lock)));    // same username, different id: ignored after binding
+            Msg(6, 555, "owner", TelegramBot.Btn.Lock),
+            Callback(7, 100, "pw:shutdown", "group"),
+            Msg(8, 100, "renamed", TelegramBot.Btn.Screen),
+            Callback(9, 100, "shot:all")));
         var pc = new FakePc();
         var settings = new TelegramSettings { Enabled = true, Token = "123:abc", Username = "@owner" };
         await using var bot = new TelegramBot(new HttpClient(api), pc, () => settings, s => settings = s);
 
-        bot.Restart();
-        var deadline = DateTime.UtcNow.AddSeconds(5);
-        while (pc.Power.Count < 3 && DateTime.UtcNow < deadline) await Task.Delay(20);
-        await Task.Delay(100);
+        bot.Start();
+        await api.BatchProcessed.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await bot.StopAsync();
 
         Assert.Equal(["lock", "sleep", "timer:shutdown:30"], pc.Power);
@@ -104,6 +108,8 @@ public class TelegramBotTests
         {
             Assert.DoesNotContain(api.Calls, c => c.Body.Contains("\"chat_id\":666") || c.Body.Contains("\"chat_id\":555"));
             Assert.Contains(api.Calls, c => c.Method == "sendMessage" && c.Body.Contains("keyboard")); // /start shows the menu
+            Assert.Single(api.Calls, c => c.Method == "sendPhoto");
+            Assert.Single(api.Calls, c => c.Method == "editMessageMedia");
         }
     }
 }

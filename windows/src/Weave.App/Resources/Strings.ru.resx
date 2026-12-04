@@ -26,7 +26,7 @@
   <data name="Pair_Expired" xml:space="preserve"><value>Код истёк</value></data>
   <data name="Pair_NewCode" xml:space="preserve"><value>Новый код</value></data>
   <data name="Pair_Cancel" xml:space="preserve"><value>Отмена</value></data>
-  <data name="Pair_NoNetwork" xml:space="preserve"><value>Локальная сеть не найдена. Подключитесь к Wi-Fi или Ethernet.</value></data>
+  <data name="Pair_NoNetwork" xml:space="preserve"><value>Локальная сеть не найдена. Подключитесь к Wi-Fi или Ethernet либо свяжите устройства в настройках Bluetooth.</value></data>
   <data name="Pair_Success" xml:space="preserve"><value>Подключено: {0}</value></data>
   <data name="Footer_Info" xml:space="preserve"><value>Weave {0} · порт {1} · отпечаток {2}</value></data>
   <data name="Error_Start" xml:space="preserve"><value>Weave не смог запустить сервер на порту {0}: {1}</value></data>
@@ -109,4 +109,6 @@
   <data name="Bot_BadToken" xml:space="preserve"><value>Telegram не принял токен</value></data>
   <data name="Bot_Offline" xml:space="preserve"><value>Нет связи с Telegram, повторяю</value></data>
   <data name="Bot_Running" xml:space="preserve"><value>{0} работает</value></data>
+  <data name="Main_Home" xml:space="preserve"><value>Обзор</value></data>
+  <data name="Bot_Missing" xml:space="preserve"><value>Введите токен бота и свой ник в Telegram.</value></data>
 </root>

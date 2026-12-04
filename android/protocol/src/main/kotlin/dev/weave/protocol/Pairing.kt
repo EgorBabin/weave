@@ -63,7 +63,7 @@ data class PairingUri(
         version = req("v").toInt(),
         hostId = req("id"),
         name = req("n"),
-        hosts = req("h").split(',').filter { it.isNotBlank() },
+        hosts = requireNotNull(q["h"]) { "Missing 'h'" }.split(',').filter { it.isNotBlank() },
         port = req("p").toInt(),
         fingerprint = fp,
         secret = secret,

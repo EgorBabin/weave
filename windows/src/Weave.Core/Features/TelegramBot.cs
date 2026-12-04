@@ -49,6 +49,7 @@ public sealed class TelegramBot : IAsyncDisposable
     private CancellationTokenSource? _cts;
     private Task? _loop;
     private long _offset;
+    private string? _offsetToken;
 
     public TelegramBot(HttpClient http, ITelegramActions pc, Func<TelegramSettings> settings, Action<TelegramSettings> save)
     {
@@ -62,26 +63,38 @@ public sealed class TelegramBot : IAsyncDisposable
     public event Action<string, bool>? StatusChanged;
 
     public string? BotName { get; private set; }
+    public string Status { get; private set; } = "off";
 
-    public void Restart()
+    private void SetStatus(string status, bool online)
     {
-        _ = StopAsync().ContinueWith(_ =>
+        Status = status;
+        StatusChanged?.Invoke(status, online);
+    }
+
+    public void Start()
+    {
+        if (_loop is not null) return;
+        var s = _settings();
+        if (!s.Enabled || string.IsNullOrWhiteSpace(s.Token) || string.IsNullOrWhiteSpace(s.Username))
         {
-            var s = _settings();
-            if (!s.Enabled || string.IsNullOrWhiteSpace(s.Token) || string.IsNullOrWhiteSpace(s.Username))
-            {
-                StatusChanged?.Invoke("off", false);
-                return;
-            }
-            _cts = new CancellationTokenSource();
-            _loop = Task.Run(() => RunAsync(s.Token!.Trim(), _cts.Token));
-        });
+            SetStatus("off", false);
+            return;
+        }
+        var token = s.Token.Trim();
+        if (_offsetToken != token) _offset = 0;
+        _offsetToken = token;
+        _cts = new CancellationTokenSource();
+        var ct = _cts.Token;
+        SetStatus("starting", false);
+        _loop = Task.Run(() => RunAsync(token, ct));
     }
 
     public async Task StopAsync()
     {
         _cts?.Cancel();
-        if (_loop is not null) { try { await _loop; } catch { /* stopping */ } }
+        if (_loop is not null) await _loop;
+        _cts?.Dispose();
+        _cts = null;
         _loop = null;
     }
 
@@ -94,7 +107,7 @@ public sealed class TelegramBot : IAsyncDisposable
             {
                 var me = await CallAsync(token, "getMe", null, ct);
                 BotName = (string?)me?["username"];
-                StatusChanged?.Invoke("@" + BotName, true);
+                SetStatus("@" + BotName, true);
                 Log.Info($"Telegram bot @{BotName} running");
                 delay = TimeSpan.FromSeconds(5);
                 while (!ct.IsCancellationRequested)
@@ -103,7 +116,8 @@ public sealed class TelegramBot : IAsyncDisposable
                         new JsonObject { ["offset"] = _offset, ["timeout"] = 50, ["allowed_updates"] = new JsonArray("message", "callback_query") }, ct);
                     foreach (var u in updates?.AsArray() ?? [])
                     {
-                        _offset = Math.Max(_offset, (long)u!["update_id"]! + 1);
+                        ct.ThrowIfCancellationRequested();
+                        _offset = (long)u!["update_id"]! + 1;
                         try { await HandleAsync(token, u, ct); }
                         catch (Exception e) when (e is not OperationCanceledException) { Log.Warn($"Telegram update failed: {e.Message}"); }
                     }
@@ -112,13 +126,13 @@ public sealed class TelegramBot : IAsyncDisposable
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
             catch (TelegramException e) when (e.Status == HttpStatusCode.Unauthorized || e.Status == HttpStatusCode.NotFound)
             {
-                StatusChanged?.Invoke("bad_token", false);
+                SetStatus("bad_token", false);
                 Log.Warn("Telegram: invalid bot token");
                 return;
             }
             catch (Exception e)
             {
-                StatusChanged?.Invoke("offline", false);
+                SetStatus("offline", false);
                 Log.Info($"Telegram unreachable ({e.Message}), retrying in {delay.TotalSeconds:0} s");
                 try { await Task.Delay(delay, ct); } catch (OperationCanceledException) { return; }
                 delay = TimeSpan.FromSeconds(Math.Min(delay.TotalSeconds * 2, 120));
@@ -129,11 +143,12 @@ public sealed class TelegramBot : IAsyncDisposable
     // ---------------- Authorisation ----------------
 
     /// <summary>True if this Telegram user may control the PC. Binds the numeric id on first contact.</summary>
-    internal bool Authorize(JsonNode? from)
+    private bool Authorize(JsonNode? from, JsonNode? chat)
     {
-        if (from is null) return false;
+        if ((string?)chat?["type"] != "private" || from?["id"] is null) return false;
         var s = _settings();
         var id = (long?)from["id"];
+        if (!s.Enabled || id != (long?)chat["id"]) return false;
         if (s.UserId is { } bound) return id == bound;
         var name = ((string?)from["username"])?.TrimStart('@');
         var want = s.Username?.Trim().TrimStart('@');
@@ -171,13 +186,13 @@ public sealed class TelegramBot : IAsyncDisposable
     {
         if (u["callback_query"] is { } cb)
         {
-            if (!Authorize(cb["from"])) return;
+            if (!Authorize(cb["from"], cb["message"]?["chat"])) return;
             await CallAsync(token, "answerCallbackQuery", new JsonObject { ["callback_query_id"] = (string?)cb["id"] }, ct);
             var chat = (long)cb["message"]!["chat"]!["id"]!;
             await OnCallbackAsync(token, chat, (long?)cb["message"]?["message_id"], (string?)cb["data"] ?? "", ct);
             return;
         }
-        if (u["message"] is not { } m || !Authorize(m["from"])) return;
+        if (u["message"] is not { } m || !Authorize(m["from"], m["chat"])) return;
         var chatId = (long)m["chat"]!["id"]!;
         var text = ((string?)m["text"] ?? "").Trim();
         await OnTextAsync(token, chatId, text, ct);
@@ -226,7 +241,7 @@ public sealed class TelegramBot : IAsyncDisposable
                 else await SendAsync(token, chat, "Телефон сейчас не на связи с компьютером.", null, ct);
                 break;
             case Btn.Status:
-                await SendAsync(token, chat, Status(), null, ct);
+                await SendAsync(token, chat, PcStatus(), null, ct);
                 break;
             default: // /start, /help and anything else: show the menu
                 await SendAsync(token, chat, $"Weave на {_pc.PcName}. Что сделать?", Keyboard(), ct);
@@ -263,10 +278,11 @@ public sealed class TelegramBot : IAsyncDisposable
                     await EditPhotoAsync(token, chat, winMsg, "window:" + parts[1], data, title, ct);
                 else
                     await SendPhotoAsync(token, chat, "window:" + parts[1], title, ct);
-                break;        }
+                break;
+        }
     }
 
-    private string Status()
+    private string PcStatus()
     {
         var sb = new StringBuilder();
         sb.AppendLine($"💻 {_pc.PcName}: работает {FormatUptime(TimeSpan.FromMilliseconds(Environment.TickCount64))}");

@@ -48,6 +48,15 @@ class ProtocolTest {
   }
 
   @Test
+  fun pairingWithoutLanAddressesKeepsBluetoothCredentials() {
+    val qr = v("qrUri").replace(Regex("&h=[^&]*"), "&h=")
+    val pc = PairingUri.parse(qr)
+    assertTrue(pc.hosts.isEmpty())
+    assertEquals(v("hostFp"), pc.fingerprint)
+    assertEquals(v("secret"), pc.secret)
+  }
+
+  @Test
   fun pairingUriRejectsGarbage() {
     assertThrows(IllegalArgumentException::class.java) { PairingUri.parse("https://example.com") }
     assertThrows(IllegalArgumentException::class.java) { PairingUri.parse("weave://pair?v=1&id=x") }

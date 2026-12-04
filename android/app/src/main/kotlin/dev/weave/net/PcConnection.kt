@@ -209,9 +209,15 @@ class PcConnection(
   private suspend fun probeLan(link: Link) {
     while (true) {
       kotlinx.coroutines.delay(60_000)
-      val reachable = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        candidates().any { host ->
-          runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(host, pc.port), 2_000) } }.isSuccess
+      val client = PinnedTls.client(identity, pc.fingerprint)
+      val reachable = candidates().any { host ->
+        try {
+          WsSession.connect(client, WsSession.url(host, pc.port), 3_000).cancel()
+          true
+        } catch (e: kotlinx.coroutines.CancellationException) {
+          throw e
+        } catch (_: Exception) {
+          false
         }
       }
       if (reachable) {

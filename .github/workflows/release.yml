@@ -21,6 +21,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK used by Weave
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0"'
       - name: Decode keystore
         env:
           KEYSTORE_B64: ${{ secrets.WEAVE_KEYSTORE_BASE64 }}
@@ -54,9 +56,10 @@ jobs:
       - name: Publish portable builds
         shell: pwsh
         run: |
-          $version = '${{ github.ref_name }}'.TrimStart('v')
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
           foreach ($rid in 'win-x64', 'win-arm64') {
             dotnet publish windows/src/Weave.App -c Release -r $rid -p:Version=$version -o "out/$rid"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             Copy-Item "out/$rid/Weave.exe" "Weave-windows-$($rid.Substring(4)).exe"
           }
       - uses: actions/upload-artifact@v4
@@ -79,6 +82,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ github.ref_name }}" dist/* \
-            --title "Weave ${{ github.ref_name }}" \
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+            --title "Weave $GITHUB_REF_NAME" \
             --notes-file docs/RELEASE_NOTES.md

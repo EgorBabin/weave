@@ -3,7 +3,7 @@ package dev.weave.net
 import dev.weave.protocol.Envelope
 import dev.weave.protocol.ProtocolJson
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * One transport to a PC: WebSocket over TLS on the LAN ([WsSession]) or Bluetooth RFCOMM ([BtLink]).
@@ -30,10 +30,10 @@ inline fun <reified T> Link.send(type: String, body: T, replyTo: String? = null)
 
 /** Waits for the next JSON message, failing on close/error/timeout. Binary frames are skipped. */
 suspend fun Link.receive(timeoutMs: Long): Envelope =
-  withTimeout(timeoutMs) {
+  withTimeoutOrNull(timeoutMs) {
     while (true) {
       when (val e = events.receive()) {
-        is WsSession.Event.Message -> return@withTimeout e.envelope
+        is WsSession.Event.Message -> return@withTimeoutOrNull e.envelope
         is WsSession.Event.Binary -> continue
         is WsSession.Event.Closed -> throw WsSession.ClosedByPeer(e.code, e.reason)
         is WsSession.Event.Failed -> throw e.error
@@ -41,4 +41,4 @@ suspend fun Link.receive(timeoutMs: Long): Envelope =
     }
     @Suppress("UNREACHABLE_CODE")
     error("unreachable")
-  }
+  } ?: throw java.io.IOException("Peer response timed out")

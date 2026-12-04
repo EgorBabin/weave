@@ -34,6 +34,8 @@ public class BluetoothTests
         using var _ = cleanup;
         using var phoneCert = X509CertificateLoader.LoadPkcs12(IdentityStore.Create("BT Phone"), null);
         var uri = h.Host.StartPairing();
+        var started = new TaskCompletionSource<PeerSession>(TaskCreationOptions.RunContinuationsAsynchronously);
+        h.Host.SessionStarted += session => started.TrySetResult(session);
 
         var hostSide = Task.Run(async () =>
         {
@@ -52,6 +54,7 @@ public class BluetoothTests
         await phone.SendAsync(MessageTypes.Hello, new HelloBody("bt-phone", "BT Phone", "android", "1.0.0", 1, []));
         Assert.Equal(MessageTypes.Hello, (await phone.ReceiveAsync(CancellationToken.None))!.Type);
 
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.True(h.Host.IsConnected("bt-phone"));
         Assert.Equal("bluetooth", h.Host.Sessions.Single().Connection.Transport);
 

@@ -24,11 +24,11 @@ Clipboard, files, Focus, PC screen on the phone, power control — over your loc
 | **Battery** | — | Phone battery in the tray and the PC window, low-battery alert |
 | **From anywhere** | Telegram bot on the PC: lock, sleep, shut down, timer, screenshot of the screen or one window, find the phone, status — from any network, only for you | — |
 
-Everything travels directly between your devices: over Wi-Fi/LAN when possible, and over **Bluetooth** when the network can't reach the PC (another Wi-Fi, or a phone VPN with "Block connections without VPN"). Both are end-to-end authenticated with the keys exchanged at pairing.
+The Android and Windows apps connect directly: over Wi-Fi/LAN when possible, and over **Bluetooth** when the network can't reach the PC (another Wi-Fi, or a phone VPN with "Block connections without VPN"). Both are end-to-end authenticated with the keys exchanged at pairing.
 
 ## Install
 
-You need the phone and the PC on the **same network** (Wi-Fi or LAN). Android 8 or newer, Windows 10 1809 or newer (Windows 11 recommended).
+Requires Android 8 or newer and Windows 10 build 19041 or newer. Connect the devices to the same Wi-Fi/LAN or pair them in Bluetooth settings.
 
 ### 1. PC
 
@@ -55,11 +55,11 @@ Weave detects this at runtime and tells you. If you want to check by hand: *Sett
 
 ### Bluetooth backup channel (optional, recommended)
 
-Pair the phone with the PC once in **Windows Settings → Bluetooth & devices → Add device**, like headphones, and allow the **Bluetooth** item on Weave's setup card. When the network can't reach the PC, Weave switches to Bluetooth and returns to Wi-Fi as soon as it can (it checks every minute). Over Bluetooth everything works, but files and the PC screen are slower (~200 KB/s, 2–4 fps). If the phone can't reach the PC over the network when you pair, scanning the QR code pairs over Bluetooth too.
+Pair the phone with the PC once in **Windows Settings → Bluetooth & devices → Add device**, like headphones, and allow the **Bluetooth** item on Weave’s **Devices** tab. When the network can't reach the PC, Weave switches to Bluetooth and returns to Wi-Fi as soon as it can (it checks every minute). Over Bluetooth everything works, but files and the PC screen are slower. If the phone can't reach the PC over the network when you pair, scanning the QR code pairs over Bluetooth too.
 
 ### Telegram bot (optional)
 
-For when you're away from home: in the PC app open **Advanced → Telegram bot**, create a bot with [@BotFather](https://t.me/BotFather), paste its token and your Telegram username, then send `/start` to your bot. It obeys only you (your account id is bound on first contact). The token is stored encrypted with Windows DPAPI. Clipboard, files and Focus stay local-only on purpose.
+For when you're away from home: in the PC app open the **Telegram bot** tab, create a bot with [@BotFather](https://t.me/BotFather), enter its token and your Telegram username, enable the bot, click **Save**, then send `/start` in a private chat with it. It obeys only you (your account id is bound on first contact). The token is stored encrypted with Windows DPAPI. Clipboard, files and Focus stay local-only on purpose.
 
 ## Network: IP addresses change, and that's fine
 
@@ -71,8 +71,8 @@ The PC announces itself on the local network with **mDNS** (`_weave._tcp`) under
 
 ## Privacy and security
 
-* No servers, accounts, analytics or telemetry. The two apps only talk to each other.
-* Pairing is a one-time QR code exchange. After that, both sides present certificates and check each other's pinned fingerprint on every connection (mutual TLS). Another device on the same Wi-Fi can't connect or listen in.
+* Wi-Fi and Bluetooth work without an account. If you enable the Telegram bot, Telegram handles commands, replies and requested screenshots.
+* Pairing is a one-time QR code exchange. LAN connections use mutual TLS. Bluetooth connections verify pinned certificates and signed challenges. Another device on the same Wi-Fi can't connect or listen in.
 * The remote screen asks on the PC the first time a phone uses it (**View only** / **View and control** / **Don't allow**). While someone is watching, the tray says so, and you can stop it there.
 * Clipboard content marked as secret by password managers is never sent.
 

@@ -70,7 +70,7 @@ Pairing happens once per client/host pair and is started from the host UI.
    weave://pair?v=1&id=<hostId>&n=<url-encoded host name>&h=<ip1>,<ip2>&p=<port>&fp=<host fingerprint>&s=<secret, 32 hex chars>
    ```
 
-2. The client connects to any `h` address with its own certificate and **pins `fp`** during the TLS handshake. It aborts if the fingerprint does not match.
+2. The client tries the addresses in `h` with its own certificate and pins `fp` during the TLS handshake. If the host has no LAN address it emits an empty `h=`. When all addresses fail or the list is empty, the client tries Bluetooth (§13) and checks the same fingerprint before signing the host's challenge.
 3. The client sends `pair.request`:
 
    ```json
@@ -200,7 +200,7 @@ Used when the client can't reach the host over IP (another network, or Android's
   3. client → host `{ "type": "bt.proof", "sig": ECDSA-SHA256-DER over UTF8("weave-bt-v1|client|") ‖ hostNonce }`
 
   Each side checks the signature with the key in the other's certificate, then treats that certificate's fingerprint exactly like the TLS peer certificate: pinned-fingerprint check, or pairing (§4) if the host doesn't know it yet. A client must reject a host whose fingerprint isn't the pinned one (or the QR one while pairing).
-* **Transport choice (client):** try every LAN address first, then Bluetooth. While on Bluetooth, probe the LAN every 60 s and switch back as soon as it answers. The host keeps one session per device (§5), so the newer link replaces the older one.
+* **Transport choice (client):** try every LAN address first, then Bluetooth. While on Bluetooth, probe the LAN every 60 s. A successful WebSocket upgrade with the pinned certificate triggers reconnection over LAN. The host keeps one session per device (§5).
 ## Appendix A: capability namespaces
 
 | Namespace | Module | Status |

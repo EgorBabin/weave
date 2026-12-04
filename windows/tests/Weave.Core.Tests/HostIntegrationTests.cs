@@ -37,6 +37,8 @@ public sealed class HostIntegrationTests : IAsyncLifetime
     [Fact]
     public async Task PairThenHello_ThenReconnectWithoutPairing()
     {
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _host.SessionStarted += _ => started.TrySetResult();
         var uri = _host.StartPairing();
         var phoneFp = Fingerprint.Of(_phoneCert);
 
@@ -53,6 +55,7 @@ public sealed class HostIntegrationTests : IAsyncLifetime
                 PairingCrypto.HostProof(Convert.FromHexString(uri.Secret), uri.Fingerprint, phoneFp), body.Proof));
 
             await SendHelloAndExpectReply(ws);
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
             Assert.True(_host.IsConnected("phone-1"));
         }
 

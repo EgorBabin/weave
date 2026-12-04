@@ -58,7 +58,7 @@ public partial class MainWindow : Window
         {
             Hero.Background = (Brush)FindResource("HeroBrush");
             HeroTitle.Text = phone.Device.Name;
-            HeroStatus.Text = Loc.Get("Hero_Connected");
+            HeroStatus.Text = Loc.Get("Hero_Connected") + " · " + (phone.Connection.Transport == "bluetooth" ? "Bluetooth" : "LAN");
         }
         else
         {
@@ -148,6 +148,7 @@ public partial class MainWindow : Window
 
     public void StartPairing()
     {
+        HomeTab.IsSelected = true;
         var uri = Host.StartPairing();
         NoNetworkText.Visibility = uri.Hosts.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         QrImage.Source = RenderQr(uri.ToString());
@@ -286,7 +287,7 @@ public partial class MainWindow : Window
         BotEnabled.IsChecked = s.Telegram.Enabled;
         BotToken.Password = s.Telegram.Token ?? "";
         BotUser.Text = s.Telegram.Username ?? "";
-        BotStatus.Text = Loc.Get(s.Telegram.Enabled ? "Bot_Starting" : "Bot_Off");
+        OnBotStatus(_app.Bot.Status, _app.Bot.Status.StartsWith('@'));
         _loadingSettings = false;
     }
 
@@ -306,22 +307,30 @@ public partial class MainWindow : Window
         });
     }
 
-    private void OnSaveBot(object sender, RoutedEventArgs e)
+    private async void OnSaveBot(object sender, RoutedEventArgs e)
     {
-        var old = _app.Settings.Telegram;
         var user = BotUser.Text.Trim().TrimStart('@');
         var token = BotToken.Password.Trim();
-        // A new username or token means a new owner: forget the bound user id.
-        var keepId = string.Equals(old.Username, user, StringComparison.OrdinalIgnoreCase) && old.Token == token;
-        _app.UpdateSettings(_app.Settings with
+        var enabled = BotEnabled.IsChecked == true;
+        if (enabled && (user.Length == 0 || token.Length == 0))
         {
-            Telegram = new TelegramSettings
+            BotStatus.Text = Loc.Get("Bot_Missing");
+            return;
+        }
+        BotForm.IsEnabled = false;
+        try
+        {
+            await _app.Bot.StopAsync();
+            var old = _app.Settings.Telegram;
+        // A new username or token means a new owner: forget the bound user id.
+            var keepId = string.Equals(old.Username, user, StringComparison.OrdinalIgnoreCase) && old.Token == token;
+            _app.UpdateSettings(_app.Settings with
             {
-                Enabled = BotEnabled.IsChecked == true, Token = token, Username = user, UserId = keepId ? old.UserId : null,
-            },
-        });
-        BotStatus.Text = Loc.Get(BotEnabled.IsChecked == true ? "Bot_Starting" : "Bot_Off");
-        _app.Bot.Restart();
+                Telegram = new TelegramSettings { Enabled = enabled, Token = token, Username = user, UserId = keepId ? old.UserId : null },
+            });
+            _app.Bot.Start();
+        }
+        finally { BotForm.IsEnabled = true; }
     }
 
     public void OnBotStatus(string status, bool ok)
@@ -329,11 +338,12 @@ public partial class MainWindow : Window
         BotStatus.Text = status switch
         {
             "off" => Loc.Get("Bot_Off"),
+            "starting" => Loc.Get("Bot_Starting"),
             "bad_token" => Loc.Get("Bot_BadToken"),
             "offline" => Loc.Get("Bot_Offline"),
             _ => Loc.Format("Bot_Running", status),
         };
-        BotStatus.Foreground = ok ? (Brush)FindResource("TextFillColorSecondaryBrush") : (Brush)FindResource("SystemFillColorCriticalBrush");
+        BotStatus.Foreground = (Brush)FindResource(ok || status is "off" or "starting" ? "TextFillColorSecondaryBrush" : "SystemFillColorCriticalBrush");
     }
 
     private void OnChangeFolder(object sender, RoutedEventArgs e)

@@ -16,6 +16,7 @@ import androidx.core.app.NotificationManagerCompat
  * This is the core of the onboarding wizard (module 8), reused on the home screen.
  */
 enum class SetupItem {
+  LocalNetwork,
   Notifications,
   Battery,
   Background,
@@ -37,6 +38,9 @@ data class SetupState(val missing: List<SetupItem>) {
 object Setup {
   fun check(context: Context, frozenRecently: Boolean): SetupState {
     val missing = buildList {
+      if (Build.VERSION.SDK_INT >= 37 &&
+        context.checkSelfPermission(android.Manifest.permission.ACCESS_LOCAL_NETWORK) != android.content.pm.PackageManager.PERMISSION_GRANTED
+      ) add(SetupItem.LocalNetwork)
       if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) add(SetupItem.Notifications)
       val pm = context.getSystemService(PowerManager::class.java)
       if (!pm.isIgnoringBatteryOptimizations(context.packageName)) add(SetupItem.Battery)

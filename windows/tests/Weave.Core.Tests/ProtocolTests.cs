@@ -50,6 +50,16 @@ public class ProtocolTests
     public void PairingUri_RejectsInvalid(string uri) => Assert.Throws<FormatException>(() => PairingUri.Parse(uri));
 
     [Fact]
+    public void BluetoothOnlyPairingCodeRoundTrips()
+    {
+        var pc = PairingUri.Parse(V("qrUri")) with { Hosts = [] };
+        var parsed = PairingUri.Parse(pc.ToString());
+        Assert.Empty(parsed.Hosts);
+        Assert.Equal(pc.Fingerprint, parsed.Fingerprint);
+        Assert.Equal(pc.Secret, parsed.Secret);
+    }
+
+    [Fact]
     public void Envelopes_ParseVectorsAndIgnoreUnknownFields()
     {
         foreach (var e in Vectors.GetProperty("envelopes").EnumerateArray())

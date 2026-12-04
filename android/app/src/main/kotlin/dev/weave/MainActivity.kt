@@ -69,7 +69,10 @@ class MainActivity : ComponentActivity() {
           }
           vm.refreshSetup()
         }
-        val localNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+        val localNetwork = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+          vm.refreshSetup()
+          if (granted && pcs.isNotEmpty()) vm.reconnect()
+        }
         val bluetooth = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
           if (!granted && Build.VERSION.SDK_INT >= 31 && !shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT)) {
             Setup.openAppDetails(this@MainActivity)
@@ -115,6 +118,11 @@ class MainActivity : ComponentActivity() {
             remove = vm::unpair,
             fixSetup = { item ->
               when (item) {
+                SetupItem.LocalNetwork -> if (shouldShowRequestPermissionRationale(PERMISSION_LOCAL_NETWORK)) {
+                  localNetwork.launch(PERMISSION_LOCAL_NETWORK)
+                } else {
+                  Setup.openAppDetails(this@MainActivity)
+                }
                 SetupItem.Notifications ->
                   if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                   else Setup.openNotificationSettings(this@MainActivity)

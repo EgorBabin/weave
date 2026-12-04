@@ -97,7 +97,7 @@ public partial class App : Application
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
-        Bot.Restart();
+        Bot.Start();
         ShellIntegration.Register(Loc.Get("Shell_SendToPhone"));
         ShellIntegration.Listen(files => Dispatcher.BeginInvoke(() => SendFiles(files)), _appCts.Token);
 
@@ -142,7 +142,7 @@ public partial class App : Application
 
         Bot = new TelegramBot(new System.Net.Http.HttpClient(), new AppTelegramActions(this),
             () => Settings.Telegram,
-            t => UpdateSettings(Settings with { Telegram = t })); // synchronous: the binding must stick before the next update
+            t => Dispatcher.Invoke(() => UpdateSettings(Settings with { Telegram = t })));
         Bot.StatusChanged += (status, ok) => Dispatcher.BeginInvoke(() => _window?.OnBotStatus(status, ok));
         Power.TimerChanged += t => Dispatcher.BeginInvoke(() => OnTimerChanged(t));
         Power.TimerWarning += t => Dispatcher.BeginInvoke(() =>
@@ -346,7 +346,7 @@ public partial class App : Application
         _tray?.Dispose();
         _window?.Hide();
         // Tell phones we are leaving, but never let a slow peer keep the process alive.
-        await Task.WhenAny(Host.DisposeAsync().AsTask(), Task.Delay(TimeSpan.FromSeconds(2)));
+        await Task.WhenAny(Task.WhenAll(Bot.StopAsync(), Host.DisposeAsync().AsTask()), Task.Delay(TimeSpan.FromSeconds(2)));
         Log.Info("Weave exiting");
         try { _instanceMutex?.ReleaseMutex(); } catch (ApplicationException) { }
         Environment.Exit(0);

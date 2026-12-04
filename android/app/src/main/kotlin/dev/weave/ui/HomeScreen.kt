@@ -50,6 +50,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -125,35 +127,50 @@ fun HomeScreen(
 ) {
   var showDetails by rememberSaveable { mutableStateOf(false) }
   var showPicker by rememberSaveable { mutableStateOf(false) }
+  var devicesTab by rememberSaveable { mutableStateOf(false) }
+  val controlScroll = rememberScrollState()
+  val devicesScroll = rememberScrollState()
 
   Scaffold(
-    topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)) }) },
+    topBar = {
+      Column {
+        TopAppBar(title = { Text(stringResource(R.string.app_name)) })
+        PrimaryTabRow(selectedTabIndex = if (devicesTab) 1 else 0) {
+          Tab(selected = !devicesTab, onClick = { devicesTab = false }, text = { Text(stringResource(R.string.tab_control)) })
+          Tab(selected = devicesTab, onClick = { devicesTab = true }, text = { Text(stringResource(R.string.tab_devices)) })
+        }
+      }
+    },
     snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
   ) { padding ->
     Column(
       Modifier
         .fillMaxSize()
         .padding(padding)
-        .verticalScroll(rememberScrollState())
+        .verticalScroll(if (devicesTab) devicesScroll else controlScroll)
         .padding(horizontal = 20.dp, vertical = 8.dp),
       verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-      if (primary == null) {
+      if (devicesTab) {
+        if (primary != null) {
+          PcHero(primary, onOpen = { showDetails = true }, onSwitch = { showPicker = true })
+        }
+        OutlinedButton(onClick = actions.addPc) { Text(stringResource(R.string.add_pc)) }
+        if (!setup.isComplete) SetupCard(setup, actions.fixSetup)
+        Text(
+          stringResource(R.string.this_phone, phoneName, Fingerprint.pretty(phoneFingerprint)),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      } else if (primary == null) {
         EmptyHero(actions.addPc)
+        if (SetupItem.Bluetooth in setup.missing) SetupRow(SetupItem.Bluetooth, actions.fixSetup)
       } else {
         PcHero(primary, onOpen = { showDetails = true }, onSwitch = { showPicker = true })
-        if (!setup.isComplete) SetupCard(setup, actions.fixSetup)
         TransfersCard(quick.transfers, actions.cancelTransfer)
         RemoteCard(enabled = primary.state is ConnState.Connected, onClick = actions.openRemote)
         QuickActionsGrid(primary.state is ConnState.Connected, quick.focusOn, quick.timer, actions.quick)
       }
-      Text(
-        stringResource(R.string.this_phone, phoneName, Fingerprint.pretty(phoneFingerprint)),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth(),
-        textAlign = TextAlign.Center,
-      )
     }
   }
 
@@ -238,6 +255,7 @@ private fun SetupCard(setup: SetupState, onFix: (SetupItem) -> Unit) {
 @Composable
 private fun SetupRow(item: SetupItem, onFix: (SetupItem) -> Unit) {
   val (icon, title, desc) = when (item) {
+    SetupItem.LocalNetwork -> Triple(Icons.Outlined.Laptop, R.string.setup_lan, R.string.setup_lan_desc)
     SetupItem.Notifications -> Triple(Icons.Outlined.Notifications, R.string.setup_notifications, R.string.setup_notifications_desc)
     SetupItem.Battery -> Triple(Icons.Outlined.BatteryAlert, R.string.setup_battery, R.string.setup_battery_desc)
     SetupItem.Background -> Triple(Icons.Outlined.Sync, R.string.setup_background, R.string.setup_background_desc)

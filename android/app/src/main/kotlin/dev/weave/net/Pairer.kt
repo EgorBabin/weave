@@ -38,6 +38,8 @@ class Pairer(
     for (host in uri.hosts) {
       val ws = try {
         WsSession.connect(client, WsSession.url(host, uri.port))
+      } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
       } catch (e: Exception) {
         lastError = e
         continue
@@ -47,6 +49,8 @@ class Pairer(
     for (device in BtLink.candidates(context, preferred = null)) {
       val link = try {
         BtLink.connect(device, identity, uri.fingerprint)
+      } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
       } catch (e: Exception) {
         lastError = e
         continue

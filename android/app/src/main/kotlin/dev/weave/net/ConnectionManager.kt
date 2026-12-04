@@ -96,7 +96,7 @@ class ConnectionManager(
 
   /** The PC to act on from the UI: the user's primary PC if connected, else any connected one. */
   fun target(primaryId: String?): PcConnection? =
-    connections[primaryId]?.takeIf { it.isConnected } ?: connected.firstOrNull()
+    primaryId?.let(connections::get)?.takeIf { it.isConnected } ?: connected.firstOrNull()
 
   fun connection(pcId: String): PcConnection? = connections[pcId]
 
@@ -134,7 +134,11 @@ class ConnectionManager(
     publish()
   }
 
-  fun kickAll() = connections.values.forEach { it.kick() }
+  @Synchronized
+  fun kickAll() {
+    if (scope != null) discovery.start()
+    connections.values.forEach { it.kick() }
+  }
 
   /** Removes the PC here and tells it to forget us too (if connected). */
   fun unpair(pcId: String) {
